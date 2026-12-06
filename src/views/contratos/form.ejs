@@ -1,0 +1,84 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/contratos">Contratos de crédito</a> / <%= contrato ? contrato.codigo : 'Novo' %></div>
+    <h1><%= titulo %></h1>
+    <p>Concedido por <strong><%= usuarioLogado.nome %></strong> (agente do tipo Banco).</p>
+  </div>
+</div>
+<form method="post" action="<%= contrato ? '/contratos/' + contrato._id : '/contratos' %>" data-simulacao>
+  <%- include('../partials/csrf') %>
+  <% if (contrato) { %><input type="hidden" name="_method" value="PUT"><% } %>
+  <div class="grade grade-lateral">
+    <div class="cartao">
+      <fieldset>
+        <legend><%- icone('file') %> Pedido de aluguel</legend>
+        <% if (contrato) { %>
+          <dl class="dados">
+            <dt>Pedido</dt><dd class="mono"><a href="/pedidos/<%= contrato.pedido._id %>"><%= contrato.pedido.codigo %></a></dd>
+            <dt>Cliente</dt><dd><%= contrato.pedido.cliente.nome %></dd>
+            <dt>Valor do aluguel</dt><dd><%= fmt.moeda(contrato.pedido.valorTotal) %></dd>
+          </dl>
+          <div style="height:14px"></div>
+        <% } else if (!pedidos.length) { %>
+          <div class="alerta alerta-info"><%- icone('info') %><div>Não há pedidos aprovados (ou em execução) sem contrato de crédito no momento.</div></div>
+        <% } else { %>
+          <div class="campo">
+            <label class="obrigatorio" for="pedido">Pedido aprovado</label>
+            <select id="pedido" name="pedido" required>
+              <option value="">Selecione…</option>
+              <% pedidos.forEach((p) => { %>
+                <option value="<%= p._id %>" <%= String(v.pedido) === String(p._id) ? 'selected' : '' %>>
+                  <%= p.codigo %> · <%= p.cliente ? p.cliente.nome : '' %> · <%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '' %> · <%= fmt.moeda(p.valorTotal) %>
+                </option>
+              <% }) %>
+            </select>
+            <span class="ajuda">Somente pedidos aprovados ou com contrato em execução podem receber crédito.</span>
+          </div>
+        <% } %>
+      </fieldset>
+      <fieldset>
+        <legend><%- icone('money') %> Condições do crédito</legend>
+        <div class="linha">
+          <div class="campo">
+            <label class="obrigatorio" for="valorFinanciado">Valor financiado (R$)</label>
+            <input id="valorFinanciado" type="number" name="valorFinanciado" value="<%= v.valorFinanciado || '' %>" min="1" step="0.01" required>
+          </div>
+          <div class="campo">
+            <label class="obrigatorio" for="prazoMeses">Prazo (meses)</label>
+            <input id="prazoMeses" type="number" name="prazoMeses" value="<%= v.prazoMeses || '' %>" min="1" max="72" step="1" required>
+          </div>
+          <div class="campo">
+            <label class="obrigatorio" for="taxaJurosMensal">Juros (% ao mês)</label>
+            <input id="taxaJurosMensal" type="number" name="taxaJurosMensal" value="<%= v.taxaJurosMensal ?? '' %>" min="0" max="15" step="0.01" required>
+          </div>
+        </div>
+        <% if (contrato) { %>
+          <div class="campo">
+            <label class="obrigatorio" for="situacao">Situação do crédito</label>
+            <select id="situacao" name="situacao" required>
+              <% Object.entries(ROTULOS.situacaoCredito).forEach(([valor, rotulo]) => { %>
+                <option value="<%= valor %>" <%= v.situacao === valor ? 'selected' : '' %>><%= rotulo %></option>
+              <% }) %>
+            </select>
+          </div>
+        <% } %>
+        <div class="campo">
+          <label for="observacao">Observação</label>
+          <textarea id="observacao" name="observacao" maxlength="500"><%= v.observacao || '' %></textarea>
+        </div>
+      </fieldset>
+      <div class="rodape-form">
+        <a class="btn btn-secundario" href="<%= contrato ? '/contratos/' + contrato._id : '/contratos' %>">Cancelar</a>
+        <button class="btn" type="submit" <%= !contrato && !pedidos.length ? 'disabled' : '' %>><%- icone('check') %> <%= contrato ? 'Salvar' : 'Conceder crédito' %></button>
+      </div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('chart') %> Simulação (Sistema Price)</h3></div>
+      <div data-saida-simulacao class="suave">Preencha valor, prazo e taxa para simular.</div>
+      <hr class="separador">
+      <p class="suave mb-0"><small>A parcela é recalculada no servidor ao salvar. O valor financiado não pode exceder o valor total do aluguel.</small></p>
+    </div>
+  </div>
+</form>
+<%- include('../partials/rodape') %>

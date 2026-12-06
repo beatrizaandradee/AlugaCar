@@ -1,0 +1,58 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/contratos">Contratos de crédito</a> / <%= contrato.codigo %></div>
+    <h1 class="flex">Contrato <span class="mono"><%= contrato.codigo %></span> <%- seloSituacao(contrato.situacao) %></h1>
+    <p>Concedido em <%= fmt.dataHora(contrato.dataConcessao) %></p>
+  </div>
+  <% if (podeGerenciar) { %>
+    <div class="acoes">
+      <a class="btn btn-secundario" href="/contratos/<%= contrato._id %>/editar"><%- icone('edit') %> Editar</a>
+      <form class="inline" method="post" action="/contratos/<%= contrato._id %>" data-confirmar="Excluir o contrato <%= contrato.codigo %>?">
+        <%- include('../partials/csrf') %>
+        <input type="hidden" name="_method" value="DELETE">
+        <button class="btn btn-perigo-contorno" type="submit"><%- icone('trash') %> Excluir</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<div class="grade grade-lateral">
+  <div class="cartao">
+    <div class="cartao-titulo"><h2><%- icone('money') %> Condições</h2></div>
+    <div class="grade grade-3">
+      <div><div class="kpi-rotulo">Valor financiado</div><div class="kpi-valor"><%= fmt.moeda(contrato.valorFinanciado) %></div></div>
+      <div><div class="kpi-rotulo">Parcela</div><div class="kpi-valor"><%= contrato.prazoMeses %>x <%= fmt.moeda(contrato.valorParcela) %></div></div>
+      <div><div class="kpi-rotulo">Total a pagar</div><div class="kpi-valor"><%= fmt.moeda(contrato.valorTotalPagar) %></div></div>
+    </div>
+    <hr class="separador">
+    <dl class="dados">
+      <dt>Taxa de juros</dt><dd><%= fmt.numero(contrato.taxaJurosMensal) %>% ao mês</dd>
+      <dt>Sistema de amortização</dt><dd>Price (parcelas fixas)</dd>
+      <dt>Situação</dt><dd><%- seloSituacao(contrato.situacao) %></dd>
+      <dt>Observação</dt><dd><%= contrato.observacao || '—' %></dd>
+    </dl>
+  </div>
+  <div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('bank') %> Banco concedente</h3></div>
+      <dl class="dados">
+        <dt>Banco</dt><dd><%= contrato.banco ? contrato.banco.nome : '—' %></dd>
+        <% if (contrato.banco && contrato.banco.codigoBanco) { %><dt>COMPE</dt><dd class="mono"><%= contrato.banco.codigoBanco %></dd><% } %>
+        <% if (contrato.banco) { %><dt>CNPJ</dt><dd class="mono"><%= fmt.cnpj(contrato.banco.cnpj) %></dd><% } %>
+      </dl>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('file') %> Pedido vinculado</h3></div>
+      <% if (contrato.pedido) { %>
+        <dl class="dados">
+          <dt>Pedido</dt><dd class="mono"><a href="/pedidos/<%= contrato.pedido._id %>"><%= contrato.pedido.codigo %></a></dd>
+          <dt>Status</dt><dd><%- seloStatus(contrato.pedido.status) %></dd>
+          <dt>Cliente</dt><dd><%= contrato.pedido.cliente ? contrato.pedido.cliente.nome : '—' %></dd>
+          <dt>Automóvel</dt><dd><%= contrato.pedido.automovel ? contrato.pedido.automovel.marca + ' ' + contrato.pedido.automovel.modelo : '—' %></dd>
+          <dt>Valor do aluguel</dt><dd><%= fmt.moeda(contrato.pedido.valorTotal) %></dd>
+        </dl>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/rodape') %>

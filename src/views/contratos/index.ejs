@@ -1,0 +1,34 @@
+<%- include('../partials/cabecalho') %>
+<% const ehBanco = usuarioLogado.perfil === PERFIS.AGENTE && usuarioLogado.tipo === TIPOS_AGENTE.BANCO; %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Contratos de crédito</h1>
+    <p>
+      <% if (ehBanco) { %>Contratos concedidos pelo seu banco.<% } else if (usuarioLogado.perfil === PERFIS.CLIENTE) { %>Créditos vinculados aos seus pedidos de aluguel.<% } else { %>Contratos concedidos pelos bancos parceiros (somente consulta).<% } %>
+    </p>
+  </div>
+  <% if (ehBanco) { %><a class="btn" href="/contratos/novo"><%- icone('plus') %> Conceder crédito</a><% } %>
+</div>
+<div class="tabela-wrap">
+  <table>
+    <thead><tr><th>Contrato</th><th>Pedido</th><th>Cliente</th><th>Banco</th><th>Financiado</th><th>Parcelas</th><th>Situação</th><th></th></tr></thead>
+    <tbody>
+      <% if (!contratos.length) { %>
+        <tr><td colspan="8" class="vazio"><%- icone('creditCard') %><br>Nenhum contrato de crédito.</td></tr>
+      <% } %>
+      <% contratos.forEach((c) => { %>
+        <tr>
+          <td class="mono"><a href="/contratos/<%= c._id %>"><%= c.codigo %></a></td>
+          <td class="mono"><% if (c.pedido) { %><a href="/pedidos/<%= c.pedido._id %>"><%= c.pedido.codigo %></a><% } else { %>—<% } %></td>
+          <td><%= c.pedido && c.pedido.cliente ? c.pedido.cliente.nome : '—' %></td>
+          <td><%= c.banco ? c.banco.nome : '—' %></td>
+          <td><%= fmt.moeda(c.valorFinanciado) %></td>
+          <td><%= c.prazoMeses %>x <%= fmt.moeda(c.valorParcela) %><br><small><%= fmt.numero(c.taxaJurosMensal) %>% a.m.</small></td>
+          <td><%- seloSituacao(c.situacao) %></td>
+          <td class="acoes-tabela"><a class="btn btn-secundario btn-p" href="/contratos/<%= c._id %>"><%- icone('eye') %> Ver</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/rodape') %>
