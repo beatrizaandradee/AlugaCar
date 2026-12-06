@@ -1,0 +1,42 @@
+<%- include('../partials/cabecalho') %>
+<% const proprio = usuarioLogado.id === String(agente._id); %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/agentes">Agentes</a> / <%= agente.nome %></div>
+    <h1 class="flex"><span class="kpi-icone <%= agente.ehBanco ? 'fundo-roxo' : 'fundo-azul' %>"><%- icone(agente.ehBanco ? 'bank' : 'building', 'icone-g') %></span> <%= agente.nome %></h1>
+    <p><%= ROTULOS.tipoAgente[agente.tipo] %> · cadastrado em <%= fmt.data(agente.dataCadastro) %></p>
+  </div>
+  <% if (proprio) { %>
+    <div class="acoes">
+      <a class="btn btn-secundario" href="/agentes/<%= agente._id %>/editar"><%- icone('edit') %> Editar meu cadastro</a>
+      <form class="inline" method="post" action="/agentes/<%= agente._id %>" data-confirmar="Excluir seu cadastro de agente? Você será desconectado.">
+        <%- include('../partials/csrf') %>
+        <input type="hidden" name="_method" value="DELETE">
+        <button class="btn btn-perigo-contorno" type="submit"><%- icone('trash') %> Excluir</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<div class="grade grade-lateral">
+  <div class="cartao">
+    <div class="cartao-titulo"><h2><%- icone('file') %> Dados da instituição</h2></div>
+    <dl class="dados">
+      <dt>Tipo</dt><dd><%= ROTULOS.tipoAgente[agente.tipo] %></dd>
+      <dt>Razão social</dt><dd><%= agente.razaoSocial %></dd>
+      <dt>CNPJ</dt><dd class="mono"><%= fmt.cnpj(agente.cnpj) %></dd>
+      <% if (agente.ehBanco && agente.codigoBanco) { %><dt>Código COMPE</dt><dd class="mono"><%= agente.codigoBanco %></dd><% } %>
+      <dt>Responsável</dt><dd><%= agente.responsavel || '—' %></dd>
+      <dt>E-mail</dt><dd><%= agente.email %></dd>
+      <dt>Telefone</dt><dd><%= agente.telefone || '—' %></dd>
+      <dt>Endereço</dt><dd><%= agente.endereco ? agente.endereco.formatado : '—' %></dd>
+    </dl>
+  </div>
+  <div class="cartao">
+    <div class="cartao-titulo"><h3><%- icone('chart') %> Atuação</h3></div>
+    <dl class="dados">
+      <dt>Avaliações realizadas</dt><dd><%= estatisticas.avaliacoes %></dd>
+      <% if (agente.ehBanco) { %><dt>Contratos concedidos</dt><dd><%= estatisticas.contratos %></dd><% } %>
+    </dl>
+  </div>
+</div>
+<%- include('../partials/rodape') %>

@@ -1,0 +1,50 @@
+<%- include('../partials/cabecalho') %>
+<% const ehCliente = usuarioLogado.perfil === PERFIS.CLIENTE; %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Automóveis</h1>
+    <p><%= automoveis.length %> automóvel(is) cadastrado(s)</p>
+  </div>
+  <a class="btn" href="/automoveis/novo"><%- icone('plus') %> Cadastrar automóvel</a>
+</div>
+
+<form class="filtros" method="get" action="/automoveis">
+  <input type="search" name="busca" value="<%= filtros.busca %>" placeholder="Marca, modelo ou placa">
+  <select name="tipoProprietario" aria-label="Tipo de proprietário">
+    <option value="">Qualquer proprietário</option>
+    <% Object.entries(ROTULOS.tipoProprietario).forEach(([valor, rotulo]) => { %>
+      <option value="<%= valor %>" <%= filtros.tipoProprietario === valor ? 'selected' : '' %>><%= rotulo %></option>
+    <% }) %>
+  </select>
+  <% if (ehCliente) { %>
+    <label class="flex"><input type="checkbox" name="meus" value="1" style="width:auto" <%= filtros.somenteDoUsuario ? 'checked' : '' %>> Somente os meus</label>
+  <% } %>
+  <button class="btn btn-secundario" type="submit"><%- icone('filter') %> Filtrar</button>
+</form>
+
+<% if (!automoveis.length) { %>
+  <div class="cartao vazio"><%- icone('car') %><p>Nenhum automóvel encontrado.</p></div>
+<% } %>
+<div class="grade grade-3">
+  <% automoveis.forEach((a) => { %>
+    <div class="cartao carro">
+      <div class="carro-capa"><%- icone('car') %></div>
+      <div class="flex entre">
+        <div>
+          <h3 class="mb-0"><%= a.marca %> <%= a.modelo %></h3>
+          <small><%= a.ano %><%= a.cor ? ' · ' + a.cor : '' %> · <span class="mono"><%= fmt.placa(a.placa) %></span></small>
+        </div>
+        <span class="etiqueta"><%= ROTULOS.tipoProprietario[a.tipoProprietario] %></span>
+      </div>
+      <small>Proprietário: <strong><%= a.proprietario ? a.proprietario.nome : '—' %></strong></small>
+      <div class="flex entre">
+        <div class="carro-preco"><%= fmt.moeda(a.valorDiaria) %> <small class="suave">/ dia</small></div>
+        <div class="acoes">
+          <a class="btn btn-secundario btn-p" href="/automoveis/<%= a._id %>"><%- icone('eye') %></a>
+          <% if (ehCliente) { %><a class="btn btn-p" href="/pedidos/novo?automovel=<%= a._id %>">Alugar</a><% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/rodape') %>

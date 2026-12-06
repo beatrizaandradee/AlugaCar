@@ -1,0 +1,20 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/agentes">Agentes</a> / <%= agente ? agente.nome : 'Novo' %></div>
+    <h1><%= titulo %></h1>
+  </div>
+</div>
+<div class="cartao">
+  <form method="post" action="<%= agente ? '/agentes/' + agente._id : '/agentes' %>">
+    <%- include('../partials/csrf') %>
+    <% if (agente) { %><input type="hidden" name="_method" value="PUT"><% } %>
+    <%- include('../partials/campos-agente', { v: v }) %>
+    <%- include('../partials/senha', { senhaObrigatoria: !agente }) %>
+    <div class="rodape-form">
+      <a class="btn btn-secundario" href="<%= agente ? '/agentes/' + agente._id : '/agentes' %>">Cancelar</a>
+      <button class="btn" type="submit"><%- icone('check') %> Salvar</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/rodape') %>

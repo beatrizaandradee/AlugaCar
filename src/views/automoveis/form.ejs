@@ -1,0 +1,82 @@
+<%- include('../partials/cabecalho') %>
+<% const ehAgente = usuarioLogado.perfil === PERFIS.AGENTE; %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/automoveis">Automóveis</a> / <%= automovel ? automovel.marca + ' ' + automovel.modelo : 'Novo' %></div>
+    <h1><%= titulo %></h1>
+  </div>
+</div>
+<div class="cartao">
+  <form method="post" action="<%= automovel ? '/automoveis/' + automovel._id : '/automoveis' %>">
+    <%- include('../partials/csrf') %>
+    <% if (automovel) { %><input type="hidden" name="_method" value="PUT"><% } %>
+    <fieldset>
+      <legend><%- icone('car') %> Veículo</legend>
+      <div class="linha">
+        <div class="campo">
+          <label class="obrigatorio" for="marca">Marca</label>
+          <input id="marca" name="marca" value="<%= v.marca || '' %>" required maxlength="40" placeholder="Volkswagen">
+        </div>
+        <div class="campo">
+          <label class="obrigatorio" for="modelo">Modelo</label>
+          <input id="modelo" name="modelo" value="<%= v.modelo || '' %>" required maxlength="60" placeholder="T-Cross">
+        </div>
+        <div class="campo">
+          <label class="obrigatorio" for="ano">Ano</label>
+          <input id="ano" type="number" name="ano" value="<%= v.ano || '' %>" required min="1950" max="<%= new Date().getFullYear() + 1 %>">
+        </div>
+        <div class="campo">
+          <label for="cor">Cor</label>
+          <input id="cor" name="cor" value="<%= v.cor || '' %>" maxlength="30">
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label class="obrigatorio" for="placa">Placa</label>
+          <input id="placa" name="placa" value="<%= fmt.placa(v.placa) %>" required maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase">
+          <span class="ajuda">Padrão antigo (ABC-1234) ou Mercosul (ABC1D23).</span>
+        </div>
+        <div class="campo">
+          <label class="obrigatorio" for="matricula">Matrícula (RENAVAM)</label>
+          <input id="matricula" name="matricula" value="<%= v.matricula || '' %>" required maxlength="11" inputmode="numeric" placeholder="11 dígitos">
+          <span class="ajuda">Identificador nacional do veículo, com dígito verificador.</span>
+        </div>
+        <div class="campo">
+          <label class="obrigatorio" for="valorDiaria">Valor da diária (R$)</label>
+          <input id="valorDiaria" type="number" name="valorDiaria" value="<%= v.valorDiaria || '' %>" required min="1" step="0.01">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><%- icone('key') %> Proprietário atual</legend>
+      <% if (ehAgente) { %>
+        <div class="campo">
+          <label class="obrigatorio" for="proprietario">Proprietário</label>
+          <select id="proprietario" name="proprietario" required>
+            <option value="">Selecione…</option>
+            <% [['Cliente', 'Clientes'], ['Agente', 'Empresas e bancos']].forEach(([perfil, grupo]) => { %>
+              <optgroup label="<%= grupo %>">
+                <% proprietarios.filter((p) => p.perfil === perfil).forEach((p) => { %>
+                  <option value="<%= p._id %>" <%= String(v.proprietario) === String(p._id) ? 'selected' : '' %>>
+                    <%= p.nome %> (<%= p.perfil === 'Cliente' ? 'Cliente' : ROTULOS.tipoAgente[p.tipo] %>)
+                  </option>
+                <% }) %>
+              </optgroup>
+            <% }) %>
+          </select>
+          <span class="ajuda">Todo automóvel deve ter um proprietário identificado: cliente, empresa ou banco.</span>
+        </div>
+      <% } else { %>
+        <div class="alerta alerta-info mb-0"><%- icone('info') %><div>O automóvel será registrado em seu nome (<strong><%= usuarioLogado.nome %></strong>, cliente).</div></div>
+        <div style="height:14px"></div>
+      <% } %>
+    </fieldset>
+
+    <div class="rodape-form">
+      <a class="btn btn-secundario" href="<%= automovel ? '/automoveis/' + automovel._id : '/automoveis' %>">Cancelar</a>
+      <button class="btn" type="submit"><%- icone('check') %> Salvar</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/rodape') %>

@@ -1,0 +1,35 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Agentes</h1>
+    <p>Empresas e bancos responsáveis pela análise financeira dos pedidos.</p>
+  </div>
+  <a class="btn" href="/agentes/novo"><%- icone('plus') %> Novo agente</a>
+</div>
+
+<div class="pilulas">
+  <a class="pilula <%= !tipo ? 'ativo' : '' %>" href="/agentes">Todos</a>
+  <a class="pilula <%= tipo === 'EMPRESA' ? 'ativo' : '' %>" href="/agentes?tipo=EMPRESA">Empresas</a>
+  <a class="pilula <%= tipo === 'BANCO' ? 'ativo' : '' %>" href="/agentes?tipo=BANCO">Bancos</a>
+</div>
+
+<div class="tabela-wrap">
+  <table>
+    <thead><tr><th>Agente</th><th>Tipo</th><th>CNPJ</th><th>Cidade</th><th></th></tr></thead>
+    <tbody>
+      <% if (!agentes.length) { %>
+        <tr><td colspan="5" class="vazio">Nenhum agente encontrado.</td></tr>
+      <% } %>
+      <% agentes.forEach((a) => { %>
+        <tr>
+          <td><strong><%= a.nome %></strong><% if (String(a._id) === usuarioLogado.id) { %> <span class="etiqueta">você</span><% } %><br><small><%= a.razaoSocial %></small></td>
+          <td><span class="selo <%= a.tipo === 'BANCO' ? 'selo-roxo' : 'selo-azul' %>"><%= ROTULOS.tipoAgente[a.tipo] %></span></td>
+          <td class="mono"><%= fmt.cnpj(a.cnpj) %></td>
+          <td><%= a.endereco ? a.endereco.cidade + '/' + a.endereco.uf : '—' %></td>
+          <td class="acoes-tabela"><a class="btn btn-secundario btn-p" href="/agentes/<%= a._id %>"><%- icone('eye') %> Ver</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/rodape') %>

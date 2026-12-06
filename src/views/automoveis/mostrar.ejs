@@ -1,0 +1,50 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/automoveis">Automóveis</a> / <%= automovel.marca %> <%= automovel.modelo %></div>
+    <h1><%= automovel.marca %> <%= automovel.modelo %> <span class="suave"><%= automovel.ano %></span></h1>
+    <p class="mono"><%= fmt.placa(automovel.placa) %></p>
+  </div>
+  <div class="acoes">
+    <% if (usuarioLogado.perfil === PERFIS.CLIENTE) { %>
+      <a class="btn" href="/pedidos/novo?automovel=<%= automovel._id %>"><%- icone('calendar') %> Solicitar aluguel</a>
+    <% } %>
+    <% if (podeGerenciar) { %>
+      <a class="btn btn-secundario" href="/automoveis/<%= automovel._id %>/editar"><%- icone('edit') %> Editar</a>
+      <form class="inline" method="post" action="/automoveis/<%= automovel._id %>" data-confirmar="Excluir <%= automovel.marca %> <%= automovel.modelo %>?">
+        <%- include('../partials/csrf') %>
+        <input type="hidden" name="_method" value="DELETE">
+        <button class="btn btn-perigo-contorno" type="submit"><%- icone('trash') %> Excluir</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<div class="grade grade-lateral">
+  <div class="cartao">
+    <div class="cartao-titulo"><h2><%- icone('car') %> Ficha do veículo</h2></div>
+    <dl class="dados">
+      <dt>Marca</dt><dd><%= automovel.marca %></dd>
+      <dt>Modelo</dt><dd><%= automovel.modelo %></dd>
+      <dt>Ano</dt><dd><%= automovel.ano %></dd>
+      <dt>Cor</dt><dd><%= automovel.cor || '—' %></dd>
+      <dt>Placa</dt><dd class="mono"><%= fmt.placa(automovel.placa) %></dd>
+      <dt>Matrícula (RENAVAM)</dt><dd class="mono"><%= automovel.matricula %></dd>
+      <dt>Diária</dt><dd><%= fmt.moeda(automovel.valorDiaria) %></dd>
+      <dt>Proprietário atual</dt>
+      <dd><%= automovel.proprietario ? automovel.proprietario.nome : '—' %> <span class="etiqueta"><%= ROTULOS.tipoProprietario[automovel.tipoProprietario] %></span></dd>
+    </dl>
+  </div>
+  <div class="cartao">
+    <div class="cartao-titulo"><h3><%- icone('calendar') %> Agenda de reservas</h3></div>
+    <% if (!agenda.length) { %>
+      <p class="suave mb-0">Sem aluguéis aprovados ou em execução daqui para frente. Disponível!</p>
+    <% } %>
+    <% agenda.forEach((r) => { %>
+      <div class="flex entre" style="padding:8px 0;border-bottom:1px solid var(--borda)">
+        <span><%= fmt.data(r.dataInicio) %> → <%= fmt.data(r.dataFim) %></span>
+        <%- seloStatus(r.status) %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/rodape') %>
