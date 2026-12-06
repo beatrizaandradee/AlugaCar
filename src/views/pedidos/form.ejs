@@ -1,0 +1,59 @@
+<%- include('../partials/cabecalho') %>
+<% const hoje = new Date(); const minimo = new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())).toISOString().slice(0, 10); %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/pedidos">Meus pedidos</a> / <%= pedido ? pedido.codigo : 'Novo' %></div>
+    <h1><%= titulo %></h1>
+    <p>O pedido é enviado com status <strong>Em análise</strong> e pode ser editado ou cancelado até a avaliação do agente.</p>
+  </div>
+</div>
+<form method="post" action="<%= pedido ? '/pedidos/' + pedido._id : '/pedidos' %>" data-estimativa>
+  <%- include('../partials/csrf') %>
+  <% if (pedido) { %><input type="hidden" name="_method" value="PUT"><% } %>
+  <div class="grade grade-lateral">
+    <div class="cartao">
+      <fieldset>
+        <legend><%- icone('car') %> Automóvel</legend>
+        <div class="campo">
+          <label class="obrigatorio" for="automovel">Escolha o automóvel</label>
+          <select id="automovel" name="automovel" required>
+            <option value="">Selecione…</option>
+            <% automoveis.forEach((a) => { %>
+              <option value="<%= a._id %>" data-diaria="<%= a.valorDiaria %>" <%= String(v.automovel) === String(a._id) ? 'selected' : '' %>>
+                <%= a.marca %> <%= a.modelo %> <%= a.ano %> · <%= fmt.placa(a.placa) %> — <%= fmt.moeda(a.valorDiaria) %>/dia
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><%- icone('calendar') %> Período do aluguel</legend>
+        <div class="linha">
+          <div class="campo">
+            <label class="obrigatorio" for="dataInicio">Retirada</label>
+            <input id="dataInicio" type="date" name="dataInicio" value="<%= v.dataInicio || '' %>" min="<%= minimo %>" required>
+          </div>
+          <div class="campo">
+            <label class="obrigatorio" for="dataFim">Devolução</label>
+            <input id="dataFim" type="date" name="dataFim" value="<%= v.dataFim || '' %>" min="<%= minimo %>" required>
+          </div>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="observacoesCliente">Observações (opcional)</label>
+        <textarea id="observacoesCliente" name="observacoesCliente" maxlength="500" placeholder="Ex.: preciso de cadeirinha infantil."><%= v.observacoesCliente || '' %></textarea>
+      </div>
+      <div class="rodape-form">
+        <a class="btn btn-secundario" href="<%= pedido ? '/pedidos/' + pedido._id : '/pedidos' %>">Cancelar</a>
+        <button class="btn" type="submit"><%- icone('check') %> <%= pedido ? 'Salvar alterações' : 'Enviar pedido' %></button>
+      </div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('money') %> Estimativa</h3></div>
+      <div data-saida-estimativa><span class="suave">Escolha o automóvel e o período para ver a estimativa.</span></div>
+      <hr class="separador">
+      <p class="suave mb-0"><small>O valor final é calculado no servidor com base na diária vigente no momento do pedido. A aprovação depende da análise financeira de um agente.</small></p>
+    </div>
+  </div>
+</form>
+<%- include('../partials/rodape') %>

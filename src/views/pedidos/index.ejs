@@ -1,0 +1,50 @@
+<%- include('../partials/cabecalho') %>
+<% const ehCliente = usuarioLogado.perfil === PERFIS.CLIENTE; %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1><%= ehCliente ? 'Meus pedidos' : 'Pedidos de aluguel' %></h1>
+    <p><%= ehCliente ? 'Histórico e status atualizado de todos os seus pedidos.' : 'Todos os pedidos registrados no sistema.' %></p>
+  </div>
+  <% if (ehCliente) { %><a class="btn" href="/pedidos/novo"><%- icone('plus') %> Novo pedido</a><% } %>
+</div>
+
+<div class="pilulas">
+  <a class="pilula <%= !status ? 'ativo' : '' %>" href="/pedidos">Todos <b><%= resumo.TOTAL %></b></a>
+  <% Object.keys(INFO_STATUS).forEach((s) => { %>
+    <a class="pilula <%= status === s ? 'ativo' : '' %>" href="/pedidos?status=<%= s %>"><%= INFO_STATUS[s].rotulo %> <b><%= resumo[s] %></b></a>
+  <% }) %>
+</div>
+
+<div class="tabela-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Pedido</th>
+        <% if (!ehCliente) { %><th>Cliente</th><% } %>
+        <th>Automóvel</th><th>Período</th><th>Valor</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!pedidos.length) { %>
+        <tr><td colspan="7" class="vazio"><%- icone('file') %><br>Nenhum pedido encontrado<%= status ? ' com este status' : '' %>.</td></tr>
+      <% } %>
+      <% pedidos.forEach((p) => { %>
+        <tr>
+          <td><a class="mono" href="/pedidos/<%= p._id %>"><%= p.codigo %></a><br><small><%= fmt.dataHora(p.dataCriacao) %></small></td>
+          <% if (!ehCliente) { %><td><%= p.cliente ? p.cliente.nome : '—' %></td><% } %>
+          <td><%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '—' %><br><small class="mono"><%= p.automovel ? fmt.placa(p.automovel.placa) : '' %></small></td>
+          <td><%= fmt.data(p.dataInicio) %> → <%= fmt.data(p.dataFim) %><br><small><%= p.diarias %> diária(s)</small></td>
+          <td><%= fmt.moeda(p.valorTotal) %></td>
+          <td><%- seloStatus(p.status) %></td>
+          <td class="acoes-tabela">
+            <% if (!ehCliente && p.status === STATUS.EM_ANALISE) { %>
+              <a class="btn btn-p" href="/pedidos/<%= p._id %>/avaliacao">Avaliar</a>
+            <% } %>
+            <a class="btn btn-secundario btn-p" href="/pedidos/<%= p._id %>"><%- icone('eye') %> Ver</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/rodape') %>

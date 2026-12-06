@@ -1,0 +1,163 @@
+<%- include('../partials/cabecalho') %>
+<%
+  const u = usuarioLogado;
+  const ehCliente = u.perfil === PERFIS.CLIENTE;
+  const ehAgente = u.perfil === PERFIS.AGENTE;
+  const ehDono = ehCliente && String(pedido.cliente._id) === u.id;
+  const ehBanco = ehAgente && u.tipo === TIPOS_AGENTE.BANCO;
+  const s = pedido.status;
+  const etapas = {
+    EM_ANALISE: ['atual', '', '', ''],
+    APROVADO: ['feito', 'feito', '', ''],
+    REPROVADO: ['feito', 'falhou', '', ''],
+    CONTRATO_EM_EXECUCAO: ['feito', 'feito', 'atual', ''],
+    FINALIZADO: ['feito', 'feito', 'feito', 'feito'],
+    CANCELADO: ['', '', '', '']
+  };
+  const classePasso = (i) => (etapas[s] || [])[i] || '';
+  const coresPonto = { amarelo: 'amarelo', verde: 'verde', vermelho: 'vermelho', cinza: 'cinza', azul: 'azul', roxo: 'roxo' };
+%>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/pedidos"><%= ehCliente ? 'Meus pedidos' : 'Pedidos' %></a> / <%= pedido.codigo %></div>
+    <h1 class="flex">Pedido <span class="mono"><%= pedido.codigo %></span> <%- seloStatus(s) %></h1>
+    <p>Criado em <%= fmt.dataHora(pedido.dataCriacao) %> · última atualização <%= fmt.dataHora(pedido.dataAtualizacao) %></p>
+  </div>
+  <div class="acoes">
+    <% if (ehDono && s === STATUS.EM_ANALISE) { %>
+      <a class="btn btn-secundario" href="/pedidos/<%= pedido._id %>/editar"><%- icone('edit') %> Editar</a>
+    <% } %>
+    <% if (ehDono && s === STATUS.APROVADO) { %>
+      <form class="inline" method="post" action="/pedidos/<%= pedido._id %>/confirmar" data-confirmar="Confirmar o pedido e iniciar a execução do contrato?">
+        <%- include('../partials/csrf') %>
+        <button class="btn btn-sucesso" type="submit"><%- icone('play') %> Confirmar e iniciar contrato</button>
+      </form>
+    <% } %>
+    <% if (ehAgente && s === STATUS.EM_ANALISE) { %>
+      <a class="btn" href="/pedidos/<%= pedido._id %>/avaliacao"><%- icone('clipboard') %> Avaliar pedido</a>
+    <% } %>
+    <% if (ehBanco && !pedido.contrato && (s === STATUS.APROVADO || s === STATUS.CONTRATO_EM_EXECUCAO)) { %>
+      <a class="btn btn-secundario" href="/contratos/novo?pedido=<%= pedido._id %>"><%- icone('creditCard') %> Conceder crédito</a>
+    <% } %>
+    <% if (ehAgente && s === STATUS.CONTRATO_EM_EXECUCAO) { %>
+      <form class="inline" method="post" action="/pedidos/<%= pedido._id %>/finalizar" data-confirmar="Registrar a devolução do veículo e finalizar o pedido?">
+        <%- include('../partials/csrf') %>
+        <button class="btn btn-secundario" type="submit"><%- icone('flag') %> Finalizar aluguel</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="cartao">
+  <% if (s === STATUS.CANCELADO) { %>
+    <div class="alerta alerta-aviso mb-0"><%- icone('ban') %><div><strong>Pedido cancelado.</strong> Pedidos cancelados não podem ser aprovados nem colocados em execução.</div></div>
+  <% } else { %>
+    <div class="progresso">
+      <div class="passo <%= classePasso(0) %>">Em análise</div>
+      <div class="passo <%= classePasso(1) %>"><%= s === STATUS.REPROVADO ? 'Reprovado' : 'Aprovado' %></div>
+      <div class="passo <%= classePasso(2) %>">Contrato em execução</div>
+      <div class="passo <%= classePasso(3) %>">Finalizado</div>
+    </div>
+  <% } %>
+</div>
+
+<div class="grade grade-lateral mt">
+  <div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h2><%- icone('car') %> Aluguel</h2></div>
+      <div class="grade grade-2">
+        <dl class="dados">
+          <dt>Automóvel</dt><dd><a href="/automoveis/<%= pedido.automovel._id %>"><%= pedido.automovel.marca %> <%= pedido.automovel.modelo %> <%= pedido.automovel.ano %></a></dd>
+          <dt>Placa</dt><dd class="mono"><%= fmt.placa(pedido.automovel.placa) %></dd>
+          <dt>Proprietário</dt><dd><%= pedido.automovel.proprietario ? pedido.automovel.proprietario.nome : '—' %></dd>
+        </dl>
+        <dl class="dados">
+          <dt>Retirada</dt><dd><%= fmt.data(pedido.dataInicio) %></dd>
+          <dt>Devolução</dt><dd><%= fmt.data(pedido.dataFim) %></dd>
+          <dt>Diárias</dt><dd><%= pedido.diarias %> × <%= fmt.moeda(pedido.valorDiaria) %></dd>
+          <dt>Valor total</dt><dd style="font-size:1.15rem"><%= fmt.moeda(pedido.valorTotal) %></dd>
+        </dl>
+      </div>
+      <% if (pedido.observacoesCliente) { %>
+        <hr class="separador"><p class="mb-0"><strong>Observações do cliente:</strong> <%= pedido.observacoesCliente %></p>
+      <% } %>
+    </div>
+
+    <div class="cartao">
+      <div class="cartao-titulo"><h2><%- icone('clipboard') %> Avaliação financeira</h2></div>
+      <% if (!pedido.avaliacao) { %>
+        <p class="suave mb-0"><%= s === STATUS.CANCELADO ? 'O pedido foi cancelado antes da avaliação.' : 'Aguardando análise de um agente.' %></p>
+      <% } else { %>
+        <% const ap = pedido.avaliacao.parecer === 'APROVADO'; %>
+        <div class="alerta <%= ap ? 'alerta-sucesso' : 'alerta-erro' %>">
+          <%- icone(ap ? 'check' : 'x') %>
+          <div><strong>Parecer: <%= ROTULOS.parecer[pedido.avaliacao.parecer] %></strong><br><%= pedido.avaliacao.observacao %></div>
+        </div>
+        <dl class="dados">
+          <dt>Agente responsável</dt><dd><%= pedido.avaliacao.agente ? pedido.avaliacao.agente.nome : '—' %> <% if (pedido.avaliacao.agente) { %><span class="etiqueta"><%= ROTULOS.tipoAgente[pedido.avaliacao.agente.tipo] %></span><% } %></dd>
+          <dt>Data da análise</dt><dd><%= fmt.dataHora(pedido.avaliacao.data) %></dd>
+          <% if (pedido.avaliacao.indiceComprometimento !== null && pedido.avaliacao.indiceComprometimento !== undefined) { %>
+            <dt>Comprometimento de renda</dt><dd><%= fmt.percentual(pedido.avaliacao.indiceComprometimento) %></dd>
+          <% } %>
+        </dl>
+      <% } %>
+    </div>
+
+    <% if (pedido.contrato) { %>
+      <div class="cartao">
+        <div class="cartao-titulo">
+          <h2><%- icone('creditCard') %> Contrato de crédito</h2>
+          <a href="/contratos/<%= pedido.contrato._id %>">Ver contrato <%- icone('arrowRight') %></a>
+        </div>
+        <dl class="dados">
+          <dt>Código</dt><dd class="mono"><%= pedido.contrato.codigo %></dd>
+          <dt>Banco</dt><dd><%= pedido.contrato.banco ? pedido.contrato.banco.nome : '—' %></dd>
+          <dt>Financiado</dt><dd><%= fmt.moeda(pedido.contrato.valorFinanciado) %> em <%= pedido.contrato.prazoMeses %>x de <%= fmt.moeda(pedido.contrato.valorParcela) %></dd>
+          <dt>Situação</dt><dd><%- seloSituacao(pedido.contrato.situacao) %></dd>
+        </dl>
+      </div>
+    <% } %>
+
+    <% if (ehDono && (s === STATUS.EM_ANALISE || s === STATUS.APROVADO)) { %>
+      <div class="cartao">
+        <details>
+          <summary class="flex" style="cursor:pointer;color:var(--perigo);font-weight:600"><%- icone('ban') %> Cancelar este pedido</summary>
+          <form method="post" action="/pedidos/<%= pedido._id %>/cancelar" class="mt" data-confirmar="Tem certeza que deseja cancelar o pedido <%= pedido.codigo %>? Esta ação não pode ser desfeita.">
+            <%- include('../partials/csrf') %>
+            <div class="campo">
+              <label for="motivo">Motivo (opcional)</label>
+              <input id="motivo" name="motivo" maxlength="200" placeholder="Ex.: mudança de planos">
+            </div>
+            <button class="btn btn-perigo" type="submit">Confirmar cancelamento</button>
+          </form>
+        </details>
+      </div>
+    <% } %>
+  </div>
+
+  <div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('user') %> Cliente</h3></div>
+      <dl class="dados">
+        <dt>Nome</dt><dd><% if (ehAgente) { %><a href="/clientes/<%= pedido.cliente._id %>"><%= pedido.cliente.nome %></a><% } else { %><%= pedido.cliente.nome %><% } %></dd>
+        <dt>CPF</dt><dd class="mono"><%= fmt.cpf(pedido.cliente.cpf) %></dd>
+        <dt>Profissão</dt><dd><%= pedido.cliente.profissao %></dd>
+        <dt>Renda mensal</dt><dd><%= fmt.moeda(indicadores.rendaMensal) %></dd>
+      </dl>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('history') %> Histórico</h3></div>
+      <ol class="linha-tempo">
+        <% pedido.historico.slice().reverse().forEach((h) => { %>
+          <li>
+            <span class="ponto ponto-<%= coresPonto[(INFO_STATUS[h.status] || {}).cor] || 'cinza' %>"></span>
+            <strong><%= (INFO_STATUS[h.status] || {}).rotulo || h.status %></strong>
+            <div><%= h.descricao %></div>
+            <div class="quando"><%= fmt.dataHora(h.data) %><%= h.autor ? ' · ' + h.autor.nome : '' %></div>
+          </li>
+        <% }) %>
+      </ol>
+    </div>
+  </div>
+</div>
+<%- include('../partials/rodape') %>
