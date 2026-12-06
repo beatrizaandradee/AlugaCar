@@ -1,0 +1,26 @@
+<%- include('../partials/cabecalho') %>
+<% const ehCliente = perfil === PERFIS.CLIENTE; %>
+<div class="auth auth-largo">
+  <h1>Criar conta</h1>
+  <p class="sub">O acesso ao AlugaCar exige cadastro prévio. Escolha o seu perfil:</p>
+  <div class="abas">
+    <a class="<%= ehCliente ? 'ativo' : '' %>" href="/cadastro?perfil=cliente"><%- icone('user') %> Sou cliente</a>
+    <a class="<%= !ehCliente ? 'ativo' : '' %>" href="/cadastro?perfil=agente"><%- icone('building') %> Sou agente (empresa ou banco)</a>
+  </div>
+  <div class="cartao">
+    <form method="post" action="/cadastro/<%= ehCliente ? 'cliente' : 'agente' %>">
+      <%- include('../partials/csrf') %>
+      <% if (ehCliente) { %>
+        <%- include('../partials/campos-cliente', { v: old }) %>
+      <% } else { %>
+        <%- include('../partials/campos-agente', { v: old }) %>
+      <% } %>
+      <%- include('../partials/senha', { senhaObrigatoria: true }) %>
+      <div class="rodape-form">
+        <a class="btn btn-secundario" href="/login">Já tenho conta</a>
+        <button class="btn" type="submit"><%- icone('check') %> Criar conta</button>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/rodape') %>

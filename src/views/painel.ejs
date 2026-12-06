@@ -1,0 +1,137 @@
+<%- include('partials/cabecalho') %>
+<% const u = usuarioLogado; const ehCliente = u.perfil === PERFIS.CLIENTE; %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><%= ehCliente ? 'Área do cliente' : 'Área do agente · ' + ROTULOS.tipoAgente[u.tipo] %></div>
+    <h1>Olá, <%= ehCliente ? u.nome.split(' ')[0] : u.nome %> 👋</h1>
+    <p><%= ehCliente ? 'Acompanhe seus pedidos de aluguel e solicite um novo automóvel.' : 'Acompanhe a fila de análise financeira e os indicadores dos pedidos.' %></p>
+  </div>
+  <div class="acoes">
+    <% if (ehCliente) { %>
+      <a class="btn btn-g" href="/pedidos/novo"><%- icone('plus') %> Novo pedido</a>
+    <% } else { %>
+      <a class="btn btn-g" href="/avaliacoes"><%- icone('clipboard') %> Analisar pendentes</a>
+      <% if (u.tipo === TIPOS_AGENTE.BANCO) { %>
+        <a class="btn btn-secundario btn-g" href="/contratos/novo"><%- icone('creditCard') %> Conceder crédito</a>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<div class="grade grade-4">
+  <div class="cartao kpi">
+    <span class="kpi-icone fundo-amarelo"><%- icone('clock', 'icone-g') %></span>
+    <div><div class="kpi-valor"><%= resumo.EM_ANALISE %></div><div class="kpi-rotulo">Em análise</div></div>
+  </div>
+  <div class="cartao kpi">
+    <span class="kpi-icone fundo-verde"><%- icone('check', 'icone-g') %></span>
+    <div><div class="kpi-valor"><%= resumo.APROVADO %></div><div class="kpi-rotulo">Aprovados</div></div>
+  </div>
+  <div class="cartao kpi">
+    <span class="kpi-icone fundo-azul"><%- icone('play', 'icone-g') %></span>
+    <div><div class="kpi-valor"><%= resumo.CONTRATO_EM_EXECUCAO %></div><div class="kpi-rotulo">Contratos em execução</div></div>
+  </div>
+  <div class="cartao kpi">
+    <span class="kpi-icone fundo-vermelho"><%- icone('x', 'icone-g') %></span>
+    <div><div class="kpi-valor"><%= resumo.REPROVADO %></div><div class="kpi-rotulo">Reprovados</div></div>
+  </div>
+</div>
+
+<% if (ehCliente) { %>
+  <div class="grade grade-lateral mt">
+    <div class="cartao">
+      <div class="cartao-titulo">
+        <h2><%- icone('file') %> Pedidos recentes</h2>
+        <a href="/pedidos">Ver todos <%- icone('arrowRight') %></a>
+      </div>
+      <% if (!pedidos.length) { %>
+        <div class="vazio"><%- icone('file') %><p>Você ainda não fez nenhum pedido.</p><a class="btn" href="/pedidos/novo">Fazer meu primeiro pedido</a></div>
+      <% } else { %>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Pedido</th><th>Automóvel</th><th>Período</th><th>Status</th></tr></thead>
+            <tbody>
+              <% pedidos.forEach((p) => { %>
+                <tr>
+                  <td><a class="mono" href="/pedidos/<%= p._id %>"><%= p.codigo %></a></td>
+                  <td><%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '—' %></td>
+                  <td><%= fmt.data(p.dataInicio) %> → <%= fmt.data(p.dataFim) %></td>
+                  <td><%- seloStatus(p.status) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h2><%- icone('car') %> Disponíveis hoje</h2></div>
+      <% if (!disponiveis.length) { %>
+        <p class="suave">Nenhum automóvel disponível no momento.</p>
+      <% } %>
+      <% disponiveis.forEach((a) => { %>
+        <div class="flex entre" style="padding:10px 0;border-bottom:1px solid var(--borda)">
+          <div>
+            <strong><%= a.marca %> <%= a.modelo %></strong> <span class="suave"><%= a.ano %></span><br>
+            <small><%= fmt.moeda(a.valorDiaria) %> / dia</small>
+          </div>
+          <a class="btn btn-secundario btn-p" href="/pedidos/novo?automovel=<%= a._id %>">Alugar</a>
+        </div>
+      <% }) %>
+      <a class="btn btn-secundario btn-bloco mt" href="/automoveis">Ver todos os automóveis</a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="grade grade-lateral mt">
+    <div class="cartao">
+      <div class="cartao-titulo">
+        <h2><%- icone('clipboard') %> Fila de análise financeira</h2>
+        <a href="/avaliacoes">Ver fila completa <%- icone('arrowRight') %></a>
+      </div>
+      <% if (!pendentes.length) { %>
+        <div class="vazio"><%- icone('check') %><p>Nenhum pedido aguardando análise. Bom trabalho!</p></div>
+      <% } else { %>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Automóvel</th><th>Valor</th><th></th></tr></thead>
+            <tbody>
+              <% pendentes.forEach((p) => { %>
+                <tr>
+                  <td><a class="mono" href="/pedidos/<%= p._id %>"><%= p.codigo %></a><br><small><%= fmt.dataHora(p.dataCriacao) %></small></td>
+                  <td><%= p.cliente ? p.cliente.nome : '—' %></td>
+                  <td><%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '—' %></td>
+                  <td><%= fmt.moeda(p.valorTotal) %></td>
+                  <td class="acoes-tabela"><a class="btn btn-p" href="/pedidos/<%= p._id %>/avaliacao">Avaliar</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+    <div>
+      <div class="cartao">
+        <div class="cartao-titulo"><h3><%- icone('chart') %> Visão geral</h3></div>
+        <% const avaliados = resumo.APROVADO + resumo.REPROVADO + resumo.CONTRATO_EM_EXECUCAO + resumo.FINALIZADO; const aprovados = resumo.APROVADO + resumo.CONTRATO_EM_EXECUCAO + resumo.FINALIZADO; %>
+        <dl class="dados">
+          <dt>Total de pedidos</dt><dd><%= resumo.TOTAL %></dd>
+          <dt>Taxa de aprovação</dt><dd><%= avaliados ? fmt.percentual(aprovados / avaliados, 0) : '—' %></dd>
+          <dt>Cancelados</dt><dd><%= resumo.CANCELADO %></dd>
+          <dt>Finalizados</dt><dd><%= resumo.FINALIZADO %></dd>
+        </dl>
+      </div>
+      <% if (resumoBanco) { %>
+        <div class="cartao">
+          <div class="cartao-titulo"><h3><%- icone('bank') %> Carteira de crédito</h3></div>
+          <dl class="dados">
+            <dt>Contratos concedidos</dt><dd><%= resumoBanco.total %></dd>
+            <dt>Contratos ativos</dt><dd><%= resumoBanco.ativos %></dd>
+            <dt>Volume ativo</dt><dd><%= fmt.moeda(resumoBanco.volumeAtivo) %></dd>
+          </dl>
+          <a class="btn btn-secundario btn-bloco mt" href="/contratos">Ver contratos</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+<% } %>
+<%- include('partials/rodape') %>

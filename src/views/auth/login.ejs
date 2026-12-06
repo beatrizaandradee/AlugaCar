@@ -1,0 +1,33 @@
+<%- include('../partials/cabecalho') %>
+<div class="auth">
+  <div class="cartao">
+    <h1>Entrar</h1>
+    <p class="sub">Acesse com o e-mail e a senha cadastrados.</p>
+    <% if (query.saiu) { %>
+      <div class="alerta alerta-info"><%- icone('info') %><div>Você saiu do sistema com segurança.</div></div>
+    <% } %>
+    <form method="post" action="/login" novalidate>
+      <%- include('../partials/csrf') %>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" name="email" value="<%= old.email || '' %>" required autofocus autocomplete="username">
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" name="senha" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-bloco btn-g" type="submit"><%- icone('login') %> Entrar</button>
+    </form>
+    <hr class="separador">
+    <p class="centro mb-0">Ainda não tem conta? <a href="/cadastro">Cadastre-se</a></p>
+  </div>
+  <div class="cartao contas-demo">
+    <strong>Contas de demonstração</strong> (após <code>npm run seed</code>, senha <code>123456</code>):
+    <ul class="mb-0">
+      <li>Cliente: <code>ana@email.com</code></li>
+      <li>Agente empresa: <code>analise@locamais.com.br</code></li>
+      <li>Agente banco: <code>credito@bancohorizonte.com.br</code></li>
+    </ul>
+  </div>
+</div>
+<%- include('../partials/rodape') %>

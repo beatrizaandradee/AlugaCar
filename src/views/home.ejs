@@ -1,0 +1,41 @@
+<%- include('partials/cabecalho', { semContainer: true }) %>
+<section class="heroi">
+  <div class="container">
+    <%- include('partials/mensagens') %>
+    <h1>Alugue o carro certo, com <b>análise financeira</b> rápida e transparente.</h1>
+    <p>O AlugaCar conecta clientes a empresas e bancos parceiros: você solicita o aluguel, um agente avalia o pedido e você acompanha cada etapa em tempo real.</p>
+    <div class="acoes">
+      <a class="btn btn-destaque btn-g" href="/cadastro?perfil=cliente">Quero alugar um carro <%- icone('arrowRight') %></a>
+      <a class="btn btn-secundario btn-g" href="/cadastro?perfil=agente">Sou empresa ou banco</a>
+    </div>
+  </div>
+</section>
+<main>
+  <div class="container recursos">
+    <div class="grade grade-3">
+      <div class="cartao recurso">
+        <h3><span class="kpi-icone fundo-azul"><%- icone('file') %></span> Pedidos online</h3>
+        <p class="suave">Escolha o automóvel e o período, veja a estimativa de valor na hora e envie o pedido. Edite ou cancele enquanto estiver em análise.</p>
+      </div>
+      <div class="cartao recurso">
+        <h3><span class="kpi-icone fundo-verde"><%- icone('clipboard') %></span> Análise financeira</h3>
+        <p class="suave">Agentes avaliam a renda declarada, registram parecer e justificativa. Toda decisão fica registrada com data e responsável.</p>
+      </div>
+      <div class="cartao recurso">
+        <h3><span class="kpi-icone fundo-roxo"><%- icone('bank') %></span> Crédito bancário</h3>
+        <p class="suave">Bancos parceiros podem associar um contrato de crédito ao aluguel aprovado, com simulação de parcelas pelo Sistema Price.</p>
+      </div>
+    </div>
+    <div class="cartao mt">
+      <div class="cartao-titulo"><h2><%- icone('history') %> Como funciona</h2></div>
+      <div class="progresso">
+        <div class="passo feito">Cadastro</div>
+        <div class="passo feito">Pedido criado<br><small>Em análise</small></div>
+        <div class="passo feito">Avaliação do agente<br><small>Aprovado / Reprovado</small></div>
+        <div class="passo feito">Confirmação<br><small>Contrato em execução</small></div>
+        <div class="passo feito">Devolução<br><small>Finalizado</small></div>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('partials/rodape', { semContainer: true }) %>
