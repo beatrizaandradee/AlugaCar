@@ -1,0 +1,83 @@
+<%- include('../partials/cabecalho') %>
+<% const proprio = usuarioLogado.id === String(cliente._id); %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">
+      <% if (usuarioLogado.perfil === PERFIS.AGENTE) { %><a href="/clientes">Clientes</a> / <% } else { %>Minha conta / <% } %>
+      <%= cliente.nome %>
+    </div>
+    <h1 class="flex"><span class="avatar"><%= fmt.iniciais(cliente.nome) %></span> <%= cliente.nome %></h1>
+    <p>Cliente desde <%= fmt.data(cliente.dataCadastro) %></p>
+  </div>
+  <div class="acoes">
+    <a class="btn btn-secundario" href="/clientes/<%= cliente._id %>/editar"><%- icone('edit') %> Editar</a>
+    <form class="inline" method="post" action="/clientes/<%= cliente._id %>" data-confirmar="<%= proprio ? 'Excluir sua conta? Esta ação não pode ser desfeita.' : 'Excluir o cliente ' + cliente.nome + '?' %>">
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="_method" value="DELETE">
+      <button class="btn btn-perigo-contorno" type="submit"><%- icone('trash') %> <%= proprio ? 'Excluir minha conta' : 'Excluir' %></button>
+    </form>
+  </div>
+</div>
+
+<div class="grade grade-2">
+  <div class="cartao">
+    <div class="cartao-titulo"><h2><%- icone('user') %> Dados pessoais</h2></div>
+    <dl class="dados">
+      <dt>CPF</dt><dd class="mono"><%= fmt.cpf(cliente.cpf) %></dd>
+      <dt>RG</dt><dd><%= cliente.rg %></dd>
+      <dt>Profissão</dt><dd><%= cliente.profissao %></dd>
+      <dt>E-mail</dt><dd><%= cliente.email %></dd>
+      <dt>Telefone</dt><dd><%= cliente.telefone || '—' %></dd>
+      <dt>Endereço</dt><dd><%= cliente.endereco ? cliente.endereco.formatado : '—' %></dd>
+    </dl>
+  </div>
+  <div class="cartao">
+    <div class="cartao-titulo">
+      <h2><%- icone('briefcase') %> Vínculos e rendimentos</h2>
+      <span class="etiqueta"><%= cliente.empregos.length %>/<%= MAX_EMPREGOS %></span>
+    </div>
+    <% if (!cliente.empregos.length) { %>
+      <p class="suave">Nenhum vínculo empregatício informado.</p>
+    <% } else { %>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Entidade empregadora</th><th class="direita">Rendimento</th></tr></thead>
+          <tbody>
+            <% cliente.empregos.forEach((e) => { %>
+              <tr><td><%= e.entidade %></td><td class="direita"><%= fmt.moeda(e.rendimento) %></td></tr>
+            <% }) %>
+            <tr><td><strong>Renda mensal total</strong></td><td class="direita"><strong><%= fmt.moeda(cliente.rendaTotal) %></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="cartao mt">
+  <div class="cartao-titulo">
+    <h2><%- icone('file') %> Pedidos de aluguel</h2>
+    <% if (proprio) { %><a class="btn btn-p" href="/pedidos/novo"><%- icone('plus') %> Novo pedido</a><% } %>
+  </div>
+  <% if (!pedidos.length) { %>
+    <p class="suave">Nenhum pedido registrado.</p>
+  <% } else { %>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Pedido</th><th>Automóvel</th><th>Período</th><th>Valor</th><th>Status</th></tr></thead>
+        <tbody>
+          <% pedidos.forEach((p) => { %>
+            <tr>
+              <td><a class="mono" href="/pedidos/<%= p._id %>"><%= p.codigo %></a></td>
+              <td><%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '—' %></td>
+              <td><%= fmt.data(p.dataInicio) %> → <%= fmt.data(p.dataFim) %></td>
+              <td><%= fmt.moeda(p.valorTotal) %></td>
+              <td><%- seloStatus(p.status) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/rodape') %>

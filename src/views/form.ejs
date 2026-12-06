@@ -1,0 +1,23 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">
+      <% if (usuarioLogado.perfil === PERFIS.AGENTE) { %><a href="/clientes">Clientes</a> / <% } %>
+      <%= cliente ? cliente.nome : 'Novo' %>
+    </div>
+    <h1><%= titulo %></h1>
+  </div>
+</div>
+<div class="cartao">
+  <form method="post" action="<%= cliente ? '/clientes/' + cliente._id : '/clientes' %>">
+    <%- include('../partials/csrf') %>
+    <% if (cliente) { %><input type="hidden" name="_method" value="PUT"><% } %>
+    <%- include('../partials/campos-cliente', { v: v }) %>
+    <%- include('../partials/senha', { senhaObrigatoria: !cliente }) %>
+    <div class="rodape-form">
+      <a class="btn btn-secundario" href="<%= cliente ? '/clientes/' + cliente._id : '/clientes' %>">Cancelar</a>
+      <button class="btn" type="submit"><%- icone('check') %> Salvar</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/rodape') %>

@@ -1,0 +1,39 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Clientes</h1>
+    <p><%= clientes.length %> cliente(s) encontrado(s)</p>
+  </div>
+  <a class="btn" href="/clientes/novo"><%- icone('plus') %> Novo cliente</a>
+</div>
+
+<form class="filtros" method="get" action="/clientes">
+  <input type="search" name="busca" value="<%= busca %>" placeholder="Buscar por nome, e-mail ou CPF">
+  <button class="btn btn-secundario" type="submit"><%- icone('search') %> Buscar</button>
+  <% if (busca) { %><a href="/clientes">Limpar</a><% } %>
+</form>
+
+<div class="tabela-wrap">
+  <table>
+    <thead><tr><th>Nome</th><th>CPF</th><th>Profissão</th><th>Vínculos</th><th>Renda mensal</th><th></th></tr></thead>
+    <tbody>
+      <% if (!clientes.length) { %>
+        <tr><td colspan="6" class="vazio"><%- icone('users') %><br>Nenhum cliente encontrado.</td></tr>
+      <% } %>
+      <% clientes.forEach((c) => { %>
+        <tr>
+          <td><strong><%= c.nome %></strong><br><small><%= c.email %></small></td>
+          <td class="mono"><%= fmt.cpf(c.cpf) %></td>
+          <td><%= c.profissao %></td>
+          <td><span class="etiqueta"><%= c.empregos.length %>/<%= MAX_EMPREGOS %></span></td>
+          <td><%= fmt.moeda(c.rendaTotal) %></td>
+          <td class="acoes-tabela">
+            <a class="btn btn-secundario btn-p" href="/clientes/<%= c._id %>"><%- icone('eye') %> Ver</a>
+            <a class="btn btn-secundario btn-p" href="/clientes/<%= c._id %>/editar"><%- icone('edit') %></a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/rodape') %>
