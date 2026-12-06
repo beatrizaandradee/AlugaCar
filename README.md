@@ -364,7 +364,7 @@ AlugaCar/
 │   ├── diagramas/{sprint1,sprint2,final,fontes}
 │   ├── screenshots/
 │   ├── historias-de-usuario.md · evolucao-dos-modelos.md
-│   └── rastreabilidade.md · roteiro-apresentacao.md
+│   └── rastreabilidade.md 
 ├── Dockerfile · docker-compose.yml
 ├── .env.example · package.json · LICENSE
 └── README.md
@@ -496,7 +496,6 @@ Cobrem: validação de CPF, CNPJ, placa e RENAVAM; limite de 3 vínculos; valida
 ## 🙏 Agradecimentos
 
 - Ao professor da disciplina, pelo enunciado, pelo template de README e pelos feedbacks entre as sprints.
-- À PUC Minas e aos colegas de turma.
 - Às comunidades do Node.js, Express, MongoDB/Mongoose e ao projeto [Lucide](https://lucide.dev/) (ícones, licença ISC).
 
 ---
