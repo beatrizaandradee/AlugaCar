@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.titulo ? titulo + ' · ' : '' %>AlugaCar</title>
+  <meta name="description" content="AlugaCar — sistema web de gestão de pedidos de aluguel de automóveis.">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<% const u = locals.usuarioLogado; const rota = locals.caminhoAtual || ''; const ativo = (p) => rota === p || rota.startsWith(p + '/') ? 'ativo' : ''; %>
+<header class="topo">
+  <div class="container">
+    <a class="marca" href="/">
+      <span class="marca-logo"><%- icone('car') %></span>
+      <span>Aluga<b>Car</b></span>
+    </a>
+    <% if (u) { %>
+      <nav class="menu" aria-label="Menu principal">
+        <a class="<%= ativo('/painel') %>" href="/painel"><%- icone('home') %> Painel</a>
+        <a class="<%= ativo('/pedidos') %>" href="/pedidos"><%- icone('file') %> <%= u.perfil === PERFIS.CLIENTE ? 'Meus pedidos' : 'Pedidos' %></a>
+        <% if (u.perfil === PERFIS.AGENTE) { %>
+          <a class="<%= ativo('/avaliacoes') %>" href="/avaliacoes"><%- icone('clipboard') %> Análise</a>
+          <a class="<%= ativo('/clientes') %>" href="/clientes"><%- icone('users') %> Clientes</a>
+          <a class="<%= ativo('/agentes') %>" href="/agentes"><%- icone('building') %> Agentes</a>
+        <% } %>
+        <a class="<%= ativo('/automoveis') %>" href="/automoveis"><%- icone('car') %> Automóveis</a>
+        <a class="<%= ativo('/contratos') %>" href="/contratos"><%- icone('creditCard') %> Crédito</a>
+      </nav>
+      <div class="usuario-topo">
+        <a href="/minha-conta" title="Minha conta">
+          <span class="avatar"><%= fmt.iniciais(u.nome) %></span>
+          <span class="nome"><%= u.perfil === PERFIS.CLIENTE ? u.nome.split(' ')[0] : u.nome %>
+            <span class="papel"><%= u.perfil === PERFIS.AGENTE ? 'Agente · ' + ROTULOS.tipoAgente[u.tipo] : 'Cliente' %></span>
+          </span>
+        </a>
+        <form class="inline" method="post" action="/logout">
+          <%- include('csrf') %>
+          <button class="btn-sair" type="submit" title="Sair"><%- icone('logout') %><span class="sr-only">Sair</span></button>
+        </form>
+      </div>
+    <% } else { %>
+      <nav class="menu"></nav>
+      <div class="acoes">
+        <a class="btn btn-secundario btn-p" href="/login"><%- icone('login') %> Entrar</a>
+        <a class="btn btn-destaque btn-p" href="/cadastro">Criar conta</a>
+      </div>
+    <% } %>
+  </div>
+</header>
+<% if (!locals.semContainer) { %>
+<main>
+  <div class="container">
+    <%- include('mensagens') %>
+<% } %>

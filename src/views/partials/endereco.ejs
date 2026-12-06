@@ -1,0 +1,36 @@
+<% const e = (locals.v && v.endereco) || {}; %>
+<fieldset>
+  <legend><%- icone('mapPin') %> Endereço</legend>
+  <div class="linha">
+    <div class="campo" style="grid-column: span 2">
+      <label class="obrigatorio" for="logradouro">Logradouro</label>
+      <input id="logradouro" name="endereco[logradouro]" value="<%= e.logradouro || '' %>" required maxlength="150">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="numero">Número</label>
+      <input id="numero" name="endereco[numero]" value="<%= e.numero || '' %>" required maxlength="10">
+    </div>
+    <div class="campo">
+      <label for="complemento">Complemento</label>
+      <input id="complemento" name="endereco[complemento]" value="<%= e.complemento || '' %>" maxlength="60">
+    </div>
+  </div>
+  <div class="linha">
+    <div class="campo">
+      <label class="obrigatorio" for="bairro">Bairro</label>
+      <input id="bairro" name="endereco[bairro]" value="<%= e.bairro || '' %>" required maxlength="80">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="cidade">Cidade</label>
+      <input id="cidade" name="endereco[cidade]" value="<%= e.cidade || '' %>" required maxlength="80">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="uf">UF</label>
+      <input id="uf" name="endereco[uf]" value="<%= e.uf || '' %>" required maxlength="2" pattern="[A-Za-z]{2}" placeholder="MG">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="cep">CEP</label>
+      <input id="cep" name="endereco[cep]" value="<%= fmt.cep(e.cep) %>" required data-mascara="cep" placeholder="00000-000" inputmode="numeric">
+    </div>
+  </div>
+</fieldset>

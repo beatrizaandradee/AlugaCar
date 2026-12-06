@@ -1,0 +1,11 @@
+<%- include('../partials/cabecalho') %>
+<div class="erro-pagina">
+  <div class="codigo"><%= codigo %></div>
+  <h1><%= titulo %></h1>
+  <p class="suave"><%= mensagem %></p>
+  <div class="acoes" style="justify-content:center">
+    <a class="btn btn-secundario" href="javascript:history.back()"><%- icone('arrowLeft') %> Voltar</a>
+    <a class="btn" href="/"><%- icone('home') %> Ir para o início</a>
+  </div>
+</div>
+<%- include('../partials/rodape') %>

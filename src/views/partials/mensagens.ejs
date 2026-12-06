@@ -1,0 +1,8 @@
+<% const iconesAlerta = { sucesso: 'check', erro: 'alert', aviso: 'info', info: 'info' }; %>
+<% (locals.mensagens || []).forEach((m) => { %>
+  <div class="alerta alerta-<%= m.tipo %>" role="<%= m.tipo === 'erro' ? 'alert' : 'status' %>">
+    <%- icone(iconesAlerta[m.tipo] || 'info') %>
+    <div><%= m.mensagem %></div>
+    <button type="button" class="alerta-fechar" aria-label="Fechar">&times;</button>
+  </div>
+<% }) %>

@@ -1,0 +1,69 @@
+<% const vc = locals.v || {}; const empregos = Array.isArray(vc.empregos) ? vc.empregos : Object.values(vc.empregos || {}); %>
+<fieldset>
+  <legend><%- icone('user') %> Dados pessoais</legend>
+  <div class="linha">
+    <div class="campo" style="grid-column: span 2">
+      <label class="obrigatorio" for="nome">Nome completo</label>
+      <input id="nome" name="nome" value="<%= vc.nome || '' %>" required minlength="3" maxlength="120" autocomplete="name">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="cpf">CPF</label>
+      <input id="cpf" name="cpf" value="<%= fmt.cpf(vc.cpf) %>" required data-mascara="cpf" placeholder="000.000.000-00" inputmode="numeric">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="rg">RG</label>
+      <input id="rg" name="rg" value="<%= vc.rg || '' %>" required maxlength="20" placeholder="MG-12.345.678">
+    </div>
+  </div>
+  <div class="linha">
+    <div class="campo">
+      <label class="obrigatorio" for="email">E-mail (login)</label>
+      <input id="email" type="email" name="email" value="<%= vc.email || '' %>" required autocomplete="email">
+    </div>
+    <div class="campo">
+      <label for="telefone">Telefone</label>
+      <input id="telefone" name="telefone" value="<%= vc.telefone || '' %>" data-mascara="telefone" placeholder="(31) 99999-9999" inputmode="tel">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="profissao">Profissão</label>
+      <input id="profissao" name="profissao" value="<%= vc.profissao || '' %>" required maxlength="80">
+    </div>
+  </div>
+</fieldset>
+
+<%- include('endereco', { v: vc }) %>
+
+<fieldset>
+  <legend><%- icone('briefcase') %> Vínculos empregatícios e rendimentos <span class="etiqueta" data-contador-empregos><%= empregos.length %>/<%= MAX_EMPREGOS %></span></legend>
+  <p class="ajuda suave">Informe até <%= MAX_EMPREGOS %> entidades empregadoras e o rendimento mensal associado a cada uma. Esses dados apoiam a análise financeira.</p>
+  <div data-empregos data-maximo="<%= MAX_EMPREGOS %>">
+    <% empregos.forEach((emp, i) => { %>
+      <div class="linha-emprego">
+        <div class="campo">
+          <label>Entidade empregadora</label>
+          <input data-campo="entidade" name="empregos[<%= i %>][entidade]" value="<%= emp.entidade || '' %>" required maxlength="120">
+        </div>
+        <div class="campo">
+          <label>Rendimento mensal (R$)</label>
+          <input data-campo="rendimento" type="number" min="0" step="0.01" name="empregos[<%= i %>][rendimento]" value="<%= emp.rendimento ?? '' %>" required>
+        </div>
+        <button type="button" class="btn btn-perigo-contorno" data-remover-emprego title="Remover vínculo"><%- icone('trash') %></button>
+      </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn btn-secundario btn-p" data-adicionar-emprego><%- icone('plus') %> Adicionar vínculo</button>
+  <template id="modelo-emprego">
+    <div class="linha-emprego">
+      <div class="campo">
+        <label>Entidade empregadora</label>
+        <input data-campo="entidade" name="" required maxlength="120">
+      </div>
+      <div class="campo">
+        <label>Rendimento mensal (R$)</label>
+        <input data-campo="rendimento" type="number" min="0" step="0.01" name="" required>
+      </div>
+      <button type="button" class="btn btn-perigo-contorno" data-remover-emprego title="Remover vínculo"><%- icone('trash') %></button>
+    </div>
+  </template>
+  <div style="height:14px"></div>
+</fieldset>

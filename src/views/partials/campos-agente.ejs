@@ -1,0 +1,53 @@
+<% const va = locals.v || {}; const tipoSel = (va.tipo || 'EMPRESA').toUpperCase(); %>
+<fieldset>
+  <legend><%- icone('building') %> Tipo de agente</legend>
+  <div class="opcoes-radio">
+    <div class="opcao-radio">
+      <input type="radio" id="tipo-empresa" name="tipo" value="EMPRESA" <%= tipoSel === 'EMPRESA' ? 'checked' : '' %>>
+      <label for="tipo-empresa"><%- icone('building', 'icone-g') %><span>Empresa<br><small class="suave">Locadora / empresa parceira</small></span></label>
+    </div>
+    <div class="opcao-radio">
+      <input type="radio" id="tipo-banco" name="tipo" value="BANCO" <%= tipoSel === 'BANCO' ? 'checked' : '' %>>
+      <label for="tipo-banco"><%- icone('bank', 'icone-g') %><span>Banco<br><small class="suave">Também concede crédito</small></span></label>
+    </div>
+  </div>
+  <div style="height:14px"></div>
+</fieldset>
+
+<fieldset>
+  <legend><%- icone('file') %> Dados da instituição</legend>
+  <div class="linha">
+    <div class="campo">
+      <label class="obrigatorio" for="nome">Nome fantasia</label>
+      <input id="nome" name="nome" value="<%= va.nome || '' %>" required minlength="3" maxlength="120">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="razaoSocial">Razão social</label>
+      <input id="razaoSocial" name="razaoSocial" value="<%= va.razaoSocial || '' %>" required maxlength="150">
+    </div>
+    <div class="campo">
+      <label class="obrigatorio" for="cnpj">CNPJ</label>
+      <input id="cnpj" name="cnpj" value="<%= fmt.cnpj(va.cnpj) %>" required data-mascara="cnpj" placeholder="00.000.000/0000-00" inputmode="numeric">
+    </div>
+  </div>
+  <div class="linha">
+    <div class="campo">
+      <label class="obrigatorio" for="email">E-mail (login)</label>
+      <input id="email" type="email" name="email" value="<%= va.email || '' %>" required autocomplete="email">
+    </div>
+    <div class="campo">
+      <label for="telefone">Telefone</label>
+      <input id="telefone" name="telefone" value="<%= va.telefone || '' %>" data-mascara="telefone" placeholder="(31) 3333-3333">
+    </div>
+    <div class="campo">
+      <label for="responsavel">Responsável</label>
+      <input id="responsavel" name="responsavel" value="<%= va.responsavel || '' %>" maxlength="120" placeholder="Nome do analista">
+    </div>
+    <div class="campo" data-somente-banco>
+      <label for="codigoBanco">Código do banco (COMPE)</label>
+      <input id="codigoBanco" name="codigoBanco" value="<%= va.codigoBanco || '' %>" maxlength="3" pattern="\d{3}" placeholder="000" inputmode="numeric">
+    </div>
+  </div>
+</fieldset>
+
+<%- include('endereco', { v: va }) %>

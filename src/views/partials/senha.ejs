@@ -1,0 +1,17 @@
+<fieldset>
+  <legend><%- icone('key') %> Acesso</legend>
+  <% if (!locals.senhaObrigatoria) { %>
+    <p class="ajuda suave">Deixe em branco para manter a senha atual.</p>
+  <% } %>
+  <div class="linha">
+    <div class="campo">
+      <label class="<%= locals.senhaObrigatoria ? 'obrigatorio' : '' %>" for="senha">Senha</label>
+      <input id="senha" type="password" name="senha" minlength="6" autocomplete="new-password" <%= locals.senhaObrigatoria ? 'required' : '' %>>
+      <span class="ajuda">Mínimo de 6 caracteres.</span>
+    </div>
+    <div class="campo">
+      <label class="<%= locals.senhaObrigatoria ? 'obrigatorio' : '' %>" for="confirmacaoSenha">Confirmar senha</label>
+      <input id="confirmacaoSenha" type="password" name="confirmacaoSenha" minlength="6" autocomplete="new-password" <%= locals.senhaObrigatoria ? 'required' : '' %>>
+    </div>
+  </div>
+</fieldset>
