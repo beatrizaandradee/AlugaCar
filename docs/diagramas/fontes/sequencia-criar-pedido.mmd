@@ -1,0 +1,31 @@
+---
+title: Diagrama de Sequência — Criação de pedido pelo cliente
+---
+sequenceDiagram
+  autonumber
+  actor CL as Cliente
+  participant N as Navegador
+  participant R as Router + Middlewares
+  participant C as PedidoController
+  participant S as PedidoService
+  participant D as Regras de domínio
+  participant M as Models (Automovel, Pedido)
+  participant DB as MongoDB
+
+  CL->>N: Escolhe automóvel e período
+  N->>R: POST /pedidos
+  R->>R: autenticado() · exigirPerfil(Cliente) · csrf()
+  R->>C: criar(req, res)
+  C->>S: criar(body, usuario)
+  S->>D: parseDataISO() · validarPeriodoAluguel()
+  S->>M: Automovel.findById()
+  M->>DB: find automoveis
+  S->>M: Pedido.findOne(conflito de período)
+  M->>DB: find pedidos
+  S->>M: new Pedido({cliente, automovel, período, valorDiaria})
+  S->>M: registrarStatus(EM_ANALISE, cliente)
+  S->>M: save()
+  M->>DB: insert pedidos
+  S-->>C: pedido
+  C-->>N: 302 Redirect /pedidos/:id + "Pedido enviado"
+  N-->>CL: Detalhe do pedido "Em análise"

@@ -1,0 +1,43 @@
+---
+title: Diagrama de Sequência — Avaliação financeira de um pedido
+---
+sequenceDiagram
+  autonumber
+  actor A as Agente
+  participant N as Navegador
+  participant R as Router + Middlewares
+  participant C as AvaliacaoController
+  participant S as PedidoService
+  participant D as Regras de domínio
+  participant M as Pedido (Model)
+  participant DB as MongoDB
+
+  A->>N: Preenche parecer e justificativa
+  N->>R: POST /pedidos/:id/avaliacao
+  R->>R: autenticado() · exigirPerfil(Agente) · csrf()
+  R->>C: registrar(req, res)
+  C->>S: avaliar(id, body, usuario)
+  S->>M: findById(id).populate(cliente, automovel, ...)
+  M->>DB: find pedidos
+  DB-->>M: documento
+  M-->>S: pedido
+  S->>D: assegurarTransicao(EM_ANALISE, APROVADO|REPROVADO)
+  alt parecer = APROVADO
+    S->>M: findOne(pedido aprovado/em execução sobreposto)
+    M->>DB: consulta por período
+    DB-->>M: nenhum conflito
+  end
+  S->>D: calcularComprometimentoRenda(...)
+  S->>M: avaliacao = {agente, data, parecer, observacao}
+  S->>M: registrarStatus(novoStatus, agente)
+  S->>M: save() (controle de concorrência otimista)
+  M->>DB: update pedidos
+  DB-->>M: ok
+  S-->>C: pedido atualizado
+  C-->>N: 302 Redirect /pedidos/:id + mensagem flash
+  N-->>A: Pedido exibido com o novo status
+  opt Regra violada (ex.: pedido cancelado)
+    D--xS: RegraNegocioError
+    S--xC: erro
+    C-->>N: 302 Redirect ao formulário + mensagem de erro
+  end

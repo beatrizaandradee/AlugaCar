@@ -1,0 +1,40 @@
+// Diagrama de Componentes — versão final (Sprint 3)
+digraph Componentes {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, nodesep=0.5, ranksep=0.75, pad=0.3, compound=true,
+         label=<<B>Diagrama de Componentes — versão final (Sprint 3)</B>>, labelloc=t, bgcolor="white"];
+  node  [shape=component, style=filled, fillcolor="#eef3ff", color="#24324f", fontname="Helvetica", fontsize=11, margin="0.2,0.1"];
+  edge  [color="#24324f", fontname="Helvetica", fontsize=9, fontcolor="#5b6476", arrowhead=vee, style=dashed];
+
+  navegador [label=<<B>Navegador</B><BR/><FONT POINT-SIZE="10">HTML · CSS · app.js</FONT>>, fillcolor="#fff4dc"];
+  ihttp [shape=circle, width=0.16, height=0.16, fixedsize=true, label="", xlabel="HTTP", fillcolor="white"];
+
+  subgraph cluster_node {
+    label=<<B>«executionEnvironment» Node.js — AlugaCar</B>>; style="rounded"; color="#9aa3b5"; fontsize=11;
+    express [label=<<B>Servidor Express</B><BR/><FONT POINT-SIZE="10">app.js · method-override · static</FONT>>];
+    seguranca [label=<<B>Segurança</B><BR/><FONT POINT-SIZE="10">autenticação · autorização por perfil<BR/>CSRF · cabeçalhos HTTP</FONT>>];
+    sessao [label=<<B>Gerenciador de Sessão</B><BR/><FONT POINT-SIZE="10">express-session + connect-mongo</FONT>>];
+    roteador [label=<<B>Roteador REST</B><BR/><FONT POINT-SIZE="10">routes/index.js</FONT>>];
+    controladores [label=<<B>Controllers</B><BR/><FONT POINT-SIZE="10">8 controladores</FONT>>, fillcolor="#e3f6ec"];
+    visao [label=<<B>Motor de Views</B><BR/><FONT POINT-SIZE="10">EJS + partials</FONT>>, fillcolor="#f0e9fc"];
+    servicos [label=<<B>Serviços de Negócio</B><BR/><FONT POINT-SIZE="10">usuario · automovel<BR/>pedido · contrato</FONT>>];
+    dominio [label=<<B>Regras de Domínio</B><BR/><FONT POINT-SIZE="10">máquina de estados · validações</FONT>>];
+    odm [label=<<B>Models (Mongoose ODM)</B><BR/><FONT POINT-SIZE="10">schemas · discriminators</FONT>>, fillcolor="#e2f1fb"];
+    imongo [shape=circle, width=0.16, height=0.16, fixedsize=true, label="", xlabel="MongoDB Driver", fillcolor="white"];
+  }
+  banco [shape=cylinder, label=<<B>MongoDB</B><BR/><FONT POINT-SIZE="10">usuarios · automoveis · pedidos<BR/>contratos_credito · sessoes</FONT>>, fillcolor="#e2f1fb"];
+
+  navegador -> ihttp [arrowhead=none, style=solid];
+  ihttp -> express [style=solid, arrowhead=none];
+  express -> seguranca;
+  express -> sessao;
+  seguranca -> roteador;
+  roteador -> controladores;
+  controladores -> visao [label="render()"];
+  controladores -> servicos;
+  servicos -> dominio;
+  servicos -> odm;
+  odm -> dominio;
+  odm -> imongo [arrowhead=none, style=solid];
+  sessao -> imongo [arrowhead=none, style=solid];
+  imongo -> banco [style=solid];
+}

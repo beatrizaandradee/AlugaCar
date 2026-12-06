@@ -1,0 +1,63 @@
+---
+title: Modelo de Dados — coleções do MongoDB
+---
+erDiagram
+  USUARIOS ||--o{ AUTOMOVEIS : "proprietario"
+  USUARIOS ||--o{ PEDIDOS : "cliente"
+  USUARIOS |o--o{ PEDIDOS : "agenteResponsavel / avaliacao.agente"
+  AUTOMOVEIS ||--o{ PEDIDOS : "automovel"
+  PEDIDOS ||--o| CONTRATOS_CREDITO : "pedido (único)"
+  USUARIOS ||--o{ CONTRATOS_CREDITO : "banco"
+
+  USUARIOS {
+    ObjectId _id PK
+    string perfil "discriminador: Cliente | Agente"
+    string nome
+    string email UK
+    string senhaHash "bcrypt"
+    object endereco "subdocumento"
+    string cpf UK "Cliente"
+    string rg "Cliente"
+    string profissao "Cliente"
+    array empregos "Cliente: até 3 {entidade, rendimento}"
+    string tipo "Agente: EMPRESA | BANCO"
+    string cnpj UK "Agente"
+    string razaoSocial "Agente"
+    string codigoBanco "Agente banco (COMPE)"
+  }
+  AUTOMOVEIS {
+    ObjectId _id PK
+    string marca
+    string modelo
+    int ano
+    string placa UK
+    string matricula UK "RENAVAM"
+    number valorDiaria
+    ObjectId proprietario FK
+    string tipoProprietario "CLIENTE | EMPRESA | BANCO"
+  }
+  PEDIDOS {
+    ObjectId _id PK
+    ObjectId cliente FK
+    ObjectId automovel FK
+    date dataInicio
+    date dataFim
+    number valorDiaria "valor no momento do pedido"
+    string status
+    ObjectId agenteResponsavel FK
+    object avaliacao "subdocumento 0..1"
+    array historico "eventos de status"
+    date dataCriacao
+    int __v "concorrência otimista"
+  }
+  CONTRATOS_CREDITO {
+    ObjectId _id PK
+    ObjectId pedido FK,UK
+    ObjectId banco FK
+    number valorFinanciado
+    int prazoMeses
+    number taxaJurosMensal
+    number valorParcela "Sistema Price"
+    string situacao
+    date dataConcessao
+  }

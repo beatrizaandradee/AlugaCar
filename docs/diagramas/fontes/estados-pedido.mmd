@@ -1,0 +1,29 @@
+---
+title: Diagrama de Estados — Pedido de Aluguel
+---
+stateDiagram-v2
+  direction LR
+  [*] --> EmAnalise : cliente cria pedido<br/>[período válido e veículo disponível]
+  EmAnalise : Em análise
+  Aprovado : Aprovado
+  Reprovado : Reprovado
+  Cancelado : Cancelado
+  EmExecucao : Contrato em execução
+  Finalizado : Finalizado
+
+  EmAnalise --> EmAnalise : cliente edita pedido
+  EmAnalise --> Aprovado : agente avalia / parecer = APROVADO<br/>[veículo livre no período]
+  EmAnalise --> Reprovado : agente avalia / parecer = REPROVADO
+  EmAnalise --> Cancelado : cliente cancela
+  Aprovado --> EmExecucao : cliente confirma<br/>[veículo livre no período]
+  Aprovado --> Cancelado : cliente cancela<br/>/ contrato de crédito é cancelado
+  EmExecucao --> Finalizado : agente registra devolução
+  Reprovado --> [*]
+  Cancelado --> [*]
+  Finalizado --> [*]
+
+  note right of Cancelado
+    Estado final: um pedido cancelado
+    nunca pode ser aprovado nem
+    colocado em execução.
+  end note

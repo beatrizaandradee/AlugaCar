@@ -1,0 +1,152 @@
+---
+title: Diagrama de Classes — versão final (Sprint 3)
+---
+classDiagram
+  direction TB
+
+  class Usuario {
+    <<abstract>>
+    -ObjectId _id
+    -String nome
+    -String email
+    -String senhaHash
+    -String telefone
+    -Endereco endereco
+    -String perfil
+    -Date dataCadastro
+    +verificarSenha(senha) Boolean
+    +gerarHashSenha(senha)$ String
+  }
+  class Cliente {
+    -String cpf
+    -String rg
+    -String profissao
+    -Emprego[] empregos
+    +rendaTotal() Number
+  }
+  class Agente {
+    -TipoAgente tipo
+    -String cnpj
+    -String razaoSocial
+    -String responsavel
+    -String codigoBanco
+    +ehBanco() Boolean
+  }
+  class Endereco {
+    -String logradouro
+    -String numero
+    -String complemento
+    -String bairro
+    -String cidade
+    -String uf
+    -String cep
+    +formatado() String
+  }
+  class Emprego {
+    -String entidade
+    -Number rendimento
+  }
+  class Automovel {
+    -String marca
+    -String modelo
+    -Number ano
+    -String placa
+    -String matricula
+    -String cor
+    -Number valorDiaria
+    -Usuario proprietario
+    -TipoProprietario tipoProprietario
+    +descricao() String
+  }
+  class Pedido {
+    -Cliente cliente
+    -Automovel automovel
+    -Date dataInicio
+    -Date dataFim
+    -Number valorDiaria
+    -StatusPedido status
+    -Agente agenteResponsavel
+    -AvaliacaoFinanceira avaliacao
+    -EventoHistorico[] historico
+    -Date dataCriacao
+    +codigo() String
+    +diarias() Number
+    +valorTotal() Number
+    +registrarStatus(status, autor, descricao) void
+  }
+  class AvaliacaoFinanceira {
+    -Agente agente
+    -Date data
+    -Parecer parecer
+    -String observacao
+    -Number indiceComprometimento
+  }
+  class EventoHistorico {
+    -StatusPedido status
+    -Date data
+    -Usuario autor
+    -String descricao
+  }
+  class ContratoCredito {
+    -Pedido pedido
+    -Agente banco
+    -Number valorFinanciado
+    -Number prazoMeses
+    -Number taxaJurosMensal
+    -Number valorParcela
+    -SituacaoCredito situacao
+    -Date dataConcessao
+    +valorTotalPagar() Number
+  }
+
+  class StatusPedido {
+    <<enumeration>>
+    EM_ANALISE
+    APROVADO
+    REPROVADO
+    CANCELADO
+    CONTRATO_EM_EXECUCAO
+    FINALIZADO
+  }
+  class TipoAgente {
+    <<enumeration>>
+    EMPRESA
+    BANCO
+  }
+  class TipoProprietario {
+    <<enumeration>>
+    CLIENTE
+    EMPRESA
+    BANCO
+  }
+  class Parecer {
+    <<enumeration>>
+    APROVADO
+    REPROVADO
+  }
+  class SituacaoCredito {
+    <<enumeration>>
+    ATIVO
+    QUITADO
+    INADIMPLENTE
+    CANCELADO
+  }
+
+  Usuario <|-- Cliente
+  Usuario <|-- Agente
+  Usuario *-- "1" Endereco
+  Cliente *-- "0..3" Emprego : vínculos
+  Automovel "0..*" --> "1" Usuario : proprietário atual
+  Pedido "0..*" --> "1" Cliente : solicitante
+  Pedido "0..*" --> "1" Automovel : alugado
+  Pedido "0..*" --> "0..1" Agente : responsável
+  Pedido *-- "0..1" AvaliacaoFinanceira
+  Pedido *-- "1..*" EventoHistorico : histórico
+  AvaliacaoFinanceira "0..*" --> "1" Agente : realizada por
+  ContratoCredito "0..1" --> "1" Pedido : financia
+  ContratoCredito "0..*" --> "1" Agente : banco concedente
+  Pedido ..> StatusPedido
+  Agente ..> TipoAgente
+  Automovel ..> TipoProprietario
+  AvaliacaoFinanceira ..> Parecer
+  ContratoCredito ..> SituacaoCredito

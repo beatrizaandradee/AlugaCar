@@ -1,0 +1,41 @@
+// Diagrama de Pacotes — versão final (Sprint 3)
+digraph Pacotes {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.45, ranksep=0.6, pad=0.3,
+         label=<<B>Diagrama de Pacotes — versão final (Sprint 3)</B>>, labelloc=t, bgcolor="white"];
+  node  [shape=tab, style=filled, fillcolor="#eef3ff", color="#24324f", fontname="Helvetica", fontsize=11, margin="0.18,0.08"];
+  edge  [style=dashed, color="#24324f", arrowhead=vee, fontname="Helvetica", fontsize=9, fontcolor="#5b6476"];
+
+  app [label=<<B>«package» src (raiz)</B><BR/><FONT POINT-SIZE="10">server.js · app.js</FONT>>, fillcolor="#fff4dc"];
+  config [label=<<B>config</B><BR/><FONT POINT-SIZE="10">database.js · session.js</FONT>>];
+  routes [label=<<B>routes</B><BR/><FONT POINT-SIZE="10">index.js (mapa REST)</FONT>>];
+  middlewares [label=<<B>middlewares</B><BR/><FONT POINT-SIZE="10">auth · csrf · flash · erros</FONT>>];
+
+  subgraph cluster_mvc {
+    label=<<B>Arquitetura MVC</B>>; style="rounded,dashed"; color="#9aa3b5"; fontsize=12;
+    controllers [label=<<B>controllers</B>  <FONT POINT-SIZE="9">(C)</FONT><BR/><FONT POINT-SIZE="10">auth · painel · cliente · agente<BR/>automovel · pedido · avaliacao · contrato</FONT>>, fillcolor="#e3f6ec"];
+    views [label=<<B>views</B>  <FONT POINT-SIZE="9">(V)</FONT><BR/><FONT POINT-SIZE="10">partials · auth · clientes · agentes<BR/>automoveis · pedidos · avaliacoes · contratos · erros</FONT>>, fillcolor="#f0e9fc"];
+    models [label=<<B>models</B>  <FONT POINT-SIZE="9">(M)</FONT><BR/><FONT POINT-SIZE="10">Usuario · Cliente · Agente · Automovel<BR/>Pedido · ContratoCredito · schemas/Endereco</FONT>>, fillcolor="#e2f1fb"];
+    services [label=<<B>services</B><BR/><FONT POINT-SIZE="10">usuario · automovel · pedido · contrato</FONT>>, fillcolor="#e2f1fb"];
+    domain [label=<<B>domain</B><BR/><FONT POINT-SIZE="10">regras · statusPedido · constantes · erros</FONT>>, fillcolor="#e2f1fb"];
+    { rank=same; controllers; views; }
+  }
+  helpers [label=<<B>helpers</B><BR/><FONT POINT-SIZE="10">formatadores · visuais · http</FONT>>];
+  publico [label=<<B>public</B><BR/><FONT POINT-SIZE="10">css · js · img</FONT>>, fillcolor="#fafbfd"];
+
+  app -> config [label="«import»"];
+  app -> routes [label="«import»"];
+  app -> middlewares [label="«import»"];
+  app -> helpers;
+  app -> publico [label="serve"];
+  routes -> controllers [label="«import»"];
+  routes -> middlewares;
+  controllers -> services [label="«use»"];
+  controllers -> views [label="render"];
+  controllers -> helpers;
+  services -> models [label="«use»"];
+  services -> domain [label="«use»"];
+  models -> domain;
+  views -> helpers [label="app.locals"];
+  middlewares -> helpers;
+  middlewares -> domain;
+}
