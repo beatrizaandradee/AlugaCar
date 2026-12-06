@@ -1,0 +1,30 @@
+<%- include('../partials/cabecalho') %>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Análise financeira</h1>
+    <p>Fila de pedidos <strong>Em análise</strong>, dos mais antigos para os mais recentes.</p>
+  </div>
+  <span class="selo selo-amarelo"><%= linhas.length %> pendente(s)</span>
+</div>
+<div class="tabela-wrap">
+  <table>
+    <thead><tr><th>Pedido</th><th>Cliente</th><th>Automóvel</th><th>Período</th><th>Valor total</th><th>Renda mensal</th><th></th></tr></thead>
+    <tbody>
+      <% if (!linhas.length) { %>
+        <tr><td colspan="7" class="vazio"><%- icone('check') %><br>Nenhum pedido aguardando análise.</td></tr>
+      <% } %>
+      <% linhas.forEach(({ pedido: p, renda }) => { %>
+        <tr>
+          <td><a class="mono" href="/pedidos/<%= p._id %>"><%= p.codigo %></a><br><small><%= fmt.dataHora(p.dataCriacao) %></small></td>
+          <td><%= p.cliente ? p.cliente.nome : '—' %></td>
+          <td><%= p.automovel ? p.automovel.marca + ' ' + p.automovel.modelo : '—' %></td>
+          <td><%= fmt.data(p.dataInicio) %> → <%= fmt.data(p.dataFim) %><br><small><%= p.diarias %> diária(s)</small></td>
+          <td><strong><%= fmt.moeda(p.valorTotal) %></strong></td>
+          <td><%= fmt.moeda(renda) %></td>
+          <td class="acoes-tabela"><a class="btn btn-p" href="/pedidos/<%= p._id %>/avaliacao"><%- icone('clipboard') %> Avaliar</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/rodape') %>

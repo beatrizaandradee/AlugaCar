@@ -1,0 +1,75 @@
+<%- include('../partials/cabecalho') %>
+<%
+  const ind = indicadores;
+  const pct = ind.indice === null || ind.indice === undefined ? null : Math.min(ind.indice, 1);
+  const cor = pct === null ? 'var(--cinza)' : ind.dentroDoLimite ? 'var(--sucesso)' : ind.indice <= 0.5 ? 'var(--destaque)' : 'var(--perigo)';
+  const parecerSel = (v.parecer || '').toUpperCase();
+%>
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a href="/avaliacoes">Análise financeira</a> / <%= pedido.codigo %></div>
+    <h1>Avaliar pedido <span class="mono"><%= pedido.codigo %></span></h1>
+    <p>A avaliação registra automaticamente o agente responsável (<strong><%= usuarioLogado.nome %></strong>) e a data da análise.</p>
+  </div>
+</div>
+
+<div class="grade grade-lateral">
+  <div class="cartao">
+    <form method="post" action="/pedidos/<%= pedido._id %>/avaliacao">
+      <%- include('../partials/csrf') %>
+      <fieldset>
+        <legend><%- icone('shield') %> Parecer</legend>
+        <div class="opcoes-radio">
+          <div class="opcao-radio aprovar">
+            <input type="radio" id="parecer-aprovado" name="parecer" value="APROVADO" required <%= parecerSel === 'APROVADO' ? 'checked' : '' %>>
+            <label for="parecer-aprovado"><%- icone('check', 'icone-g') %> Aprovar</label>
+          </div>
+          <div class="opcao-radio reprovar">
+            <input type="radio" id="parecer-reprovado" name="parecer" value="REPROVADO" required <%= parecerSel === 'REPROVADO' ? 'checked' : '' %>>
+            <label for="parecer-reprovado"><%- icone('x', 'icone-g') %> Reprovar</label>
+          </div>
+        </div>
+        <div class="campo mt">
+          <label class="obrigatorio" for="observacao">Observação / justificativa</label>
+          <textarea id="observacao" name="observacao" required minlength="10" maxlength="1000" placeholder="Descreva os critérios considerados na decisão (renda, comprometimento, histórico...)."><%= v.observacao || '' %></textarea>
+          <span class="ajuda">Mínimo de 10 caracteres. Ficará visível para o cliente.</span>
+        </div>
+      </fieldset>
+      <div class="rodape-form">
+        <a class="btn btn-secundario" href="/pedidos/<%= pedido._id %>">Voltar</a>
+        <button class="btn" type="submit"><%- icone('check') %> Registrar avaliação</button>
+      </div>
+    </form>
+  </div>
+
+  <div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('chart') %> Indicadores do pedido</h3></div>
+      <dl class="dados">
+        <dt>Cliente</dt><dd><a href="/clientes/<%= pedido.cliente._id %>"><%= pedido.cliente.nome %></a></dd>
+        <dt>Profissão</dt><dd><%= pedido.cliente.profissao %></dd>
+        <dt>Automóvel</dt><dd><%= pedido.automovel.marca %> <%= pedido.automovel.modelo %></dd>
+        <dt>Período</dt><dd><%= fmt.data(pedido.dataInicio) %> → <%= fmt.data(pedido.dataFim) %> (<%= ind.diarias %> diárias)</dd>
+        <dt>Valor total</dt><dd><%= fmt.moeda(pedido.valorTotal) %></dd>
+        <dt>Renda mensal</dt><dd><%= fmt.moeda(ind.rendaMensal) %></dd>
+      </dl>
+      <hr class="separador">
+      <div class="flex entre"><strong>Comprometimento de renda</strong><strong style="color:<%= cor %>"><%= fmt.percentual(ind.indice) %></strong></div>
+      <div class="medidor mt" style="margin-top:8px"><span style="width:<%= pct === null ? 0 : Math.round(pct * 100) %>%;background:<%= cor %>"></span></div>
+      <p class="suave mt mb-0"><small>
+        Custo mensal equivalente do aluguel (<%= fmt.moeda(ind.custoMensal || 0) %>) dividido pela renda mensal declarada.
+        Referência: até <%= fmt.percentual(LIMITE_COMPROMETIMENTO_RENDA, 0) %>. O indicador apoia, mas não substitui, a decisão do agente.
+      </small></p>
+    </div>
+    <div class="cartao">
+      <div class="cartao-titulo"><h3><%- icone('briefcase') %> Vínculos declarados</h3></div>
+      <% if (!pedido.cliente.empregos.length) { %>
+        <div class="alerta alerta-aviso mb-0"><%- icone('alert') %><div>O cliente não declarou vínculos empregatícios.</div></div>
+      <% } %>
+      <% pedido.cliente.empregos.forEach((e) => { %>
+        <div class="flex entre" style="padding:6px 0;border-bottom:1px solid var(--borda)"><span><%= e.entidade %></span><strong><%= fmt.moeda(e.rendimento) %></strong></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/rodape') %>
