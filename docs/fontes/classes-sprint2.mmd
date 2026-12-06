@@ -1,0 +1,86 @@
+---
+title: Diagrama de Classes — Sprint 2 (revisado)
+---
+classDiagram
+  direction TB
+  class Usuario {
+    <<abstract>>
+    -String nome
+    -String email
+    -String senhaHash
+    -Endereco endereco
+    -String perfil
+    +verificarSenha(senha) Boolean
+  }
+  class Cliente {
+    -String cpf
+    -String rg
+    -String profissao
+    -Emprego[] empregos
+  }
+  class Agente {
+    -TipoAgente tipo
+    -String cnpj
+  }
+  class Endereco {
+    -String logradouro
+    -String numero
+    -String bairro
+    -String cidade
+    -String uf
+    -String cep
+  }
+  class Emprego {
+    -String entidade
+    -Number rendimento
+  }
+  class Automovel {
+    -String marca
+    -String modelo
+    -Number ano
+    -String placa
+    -String matricula
+    -Usuario proprietario
+  }
+  class Pedido {
+    -Date dataInicio
+    -Date dataFim
+    -Date dataCriacao
+    -StatusPedido status
+  }
+  class Avaliacao {
+    -Date data
+    -String parecer
+    -String observacao
+  }
+  class ContratoCredito {
+    -Number valorFinanciado
+    -Number prazoMeses
+    -String situacao
+  }
+  class StatusPedido {
+    <<enumeration>>
+    EM_ANALISE
+    APROVADO
+    REPROVADO
+    CANCELADO
+    CONTRATO_EM_EXECUCAO
+  }
+  class TipoAgente {
+    <<enumeration>>
+    EMPRESA
+    BANCO
+  }
+  Usuario <|-- Cliente
+  Usuario <|-- Agente
+  Usuario *-- "1" Endereco
+  Cliente *-- "0..3" Emprego
+  Automovel "0..*" --> "1" Usuario : proprietário
+  Pedido "0..*" --> "1" Cliente
+  Pedido "0..*" --> "1" Automovel
+  Pedido "1" -- "0..1" Avaliacao
+  Avaliacao "0..*" --> "1" Agente
+  ContratoCredito "0..1" --> "1" Pedido
+  ContratoCredito "0..*" --> "1" Agente : banco
+  Pedido ..> StatusPedido
+  Agente ..> TipoAgente

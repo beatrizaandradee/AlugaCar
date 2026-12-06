@@ -1,0 +1,23 @@
+// Diagrama de Componentes — primeira versão (Sprint 2)
+digraph Componentes {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, nodesep=0.5, ranksep=0.8, pad=0.3,
+         label=<<B>Diagrama de Componentes — Sprint 2 (primeiro incremento)</B>>, labelloc=t, bgcolor="white"];
+  node  [shape=component, style=filled, fillcolor="#eef3ff", color="#24324f", fontname="Helvetica", fontsize=11, margin="0.2,0.1"];
+  edge  [color="#24324f", fontname="Helvetica", fontsize=9, arrowhead=vee, style=dashed];
+
+  navegador [label=<<B>Navegador</B>>, fillcolor="#fff4dc"];
+  subgraph cluster_node {
+    label=<<B>Node.js — AlugaCar</B>>; style="rounded"; color="#9aa3b5";
+    express [label=<<B>Servidor Express</B>>];
+    rotas [label=<<B>Rotas</B><BR/><FONT POINT-SIZE="10">/clientes</FONT>>];
+    controller [label=<<B>ClienteController</B><BR/><FONT POINT-SIZE="10">CRUD de clientes</FONT>>, fillcolor="#e3f6ec"];
+    views [label=<<B>Views EJS</B>>, fillcolor="#f0e9fc"];
+    model [label=<<B>Model Cliente</B><BR/><FONT POINT-SIZE="10">Mongoose</FONT>>, fillcolor="#e2f1fb"];
+  }
+  banco [shape=cylinder, label=<<B>MongoDB</B>>, fillcolor="#e2f1fb"];
+  navegador -> express [label="HTTP", style=solid];
+  express -> rotas -> controller;
+  controller -> views;
+  controller -> model;
+  model -> banco [label="driver", style=solid];
+}
