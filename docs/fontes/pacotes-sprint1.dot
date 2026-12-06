@@ -1,0 +1,19 @@
+// Diagrama de Pacotes — visão lógica inicial (Sprint 1)
+digraph Pacotes {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.6, ranksep=0.7, pad=0.3,
+         label=<<B>Diagrama de Pacotes — Sprint 1 (visão lógica inicial)</B>>, labelloc=t, bgcolor="white"];
+  node  [shape=tab, style=filled, fillcolor="#eef3ff", color="#24324f", fontname="Helvetica", fontsize=11, margin="0.2,0.1"];
+  edge  [style=dashed, color="#24324f", arrowhead=vee, fontname="Helvetica", fontsize=9, fontcolor="#5b6476"];
+
+  subgraph cluster_sistema {
+    label=<<B>«system» AlugaCar</B>>; style="rounded"; color="#9aa3b5";
+    view [label=<<B>View</B><BR/><FONT POINT-SIZE="10">páginas HTML (login, cadastro,<BR/>pedidos, avaliação)</FONT>>, fillcolor="#f0e9fc"];
+    controller [label=<<B>Controller</B><BR/><FONT POINT-SIZE="10">ClienteController · PedidoController<BR/>AgenteController · AutomovelController</FONT>>, fillcolor="#e3f6ec"];
+    model [label=<<B>Model</B><BR/><FONT POINT-SIZE="10">Cliente · Agente · Automovel<BR/>Pedido · Avaliacao · ContratoCredito</FONT>>, fillcolor="#e2f1fb"];
+    persistencia [label=<<B>Persistência</B><BR/><FONT POINT-SIZE="10">acesso ao MongoDB</FONT>>];
+  }
+  view -> controller [label="«use»"];
+  controller -> model [label="«use»"];
+  controller -> view [label="atualiza"];
+  model -> persistencia [label="«use»"];
+}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="960" viewBox="0 0 1260 960" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#24324f" stroke-width="1.5"/></marker>
+<marker id="heranca" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#24324f" stroke-width="1.3"/></marker></defs>
+<rect width="1260" height="960" fill="#fff"/>
+<text x="630.0" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#10192e">Diagrama de Casos de Uso — Sprint 1 (versão inicial)</text>
+<rect x="200" y="70" width="880" height="760" rx="14" fill="#fbfcff" stroke="#24324f" stroke-width="1.6"/>
+<text x="220" y="96" font-weight="700" fill="#10192e">«sistema» AlugaCar</text>
+<line x1="117" y1="238" x2="242.0" y2="410.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="523.9" y2="144.9" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="242.0" y2="502.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="242.0" y2="594.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="522.0" y2="232.4" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="242.0" y2="686.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="242.0" y2="778.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="117" y1="238" x2="523.4" y2="319.9" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="755.9" y2="145.1" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="758.0" y2="232.4" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="756.5" y2="319.7" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="1038.0" y2="410.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="1038.0" y2="502.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="1038.0" y2="594.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="1038.0" y2="686.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<line x1="1143" y1="238" x2="1038.0" y2="778.0" stroke="#7d8aa5" stroke-width="1.3"/>
+<ellipse cx="640" cy="140" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="640" y="145" text-anchor="middle" fill="#10192e">Autenticar-se</text>
+<text x="640" y="108" text-anchor="middle" font-size="11" fill="#5b6476">UC02</text>
+<ellipse cx="640" cy="232" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="640" y="229" text-anchor="middle" fill="#10192e">Consultar pedidos</text>
+<text x="640" y="245" text-anchor="middle" fill="#10192e">e status</text>
+<text x="640" y="200" text-anchor="middle" font-size="11" fill="#5b6476">UC05</text>
+<ellipse cx="640" cy="324" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="640" y="329" text-anchor="middle" fill="#10192e">Manter automóveis</text>
+<text x="640" y="292" text-anchor="middle" font-size="11" fill="#5b6476">UC09</text>
+<ellipse cx="360" cy="410" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="360" y="415" text-anchor="middle" fill="#10192e">Cadastrar-se</text>
+<text x="360" y="378" text-anchor="middle" font-size="11" fill="#5b6476">UC01</text>
+<ellipse cx="360" cy="502" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="360" y="499" text-anchor="middle" fill="#10192e">Manter dados</text>
+<text x="360" y="515" text-anchor="middle" fill="#10192e">cadastrais</text>
+<text x="360" y="470" text-anchor="middle" font-size="11" fill="#5b6476">UC03</text>
+<ellipse cx="360" cy="594" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="360" y="591" text-anchor="middle" fill="#10192e">Criar pedido</text>
+<text x="360" y="607" text-anchor="middle" fill="#10192e">de aluguel</text>
+<text x="360" y="562" text-anchor="middle" font-size="11" fill="#5b6476">UC04</text>
+<ellipse cx="360" cy="686" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="360" y="691" text-anchor="middle" fill="#10192e">Editar pedido</text>
+<text x="360" y="654" text-anchor="middle" font-size="11" fill="#5b6476">UC06</text>
+<ellipse cx="360" cy="778" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="360" y="783" text-anchor="middle" fill="#10192e">Cancelar pedido</text>
+<text x="360" y="746" text-anchor="middle" font-size="11" fill="#5b6476">UC07</text>
+<ellipse cx="920" cy="410" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="920" y="415" text-anchor="middle" fill="#10192e">Manter clientes</text>
+<text x="920" y="378" text-anchor="middle" font-size="11" fill="#5b6476">UC10</text>
+<ellipse cx="920" cy="502" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="920" y="507" text-anchor="middle" fill="#10192e">Manter agentes</text>
+<text x="920" y="470" text-anchor="middle" font-size="11" fill="#5b6476">UC11</text>
+<ellipse cx="920" cy="594" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="920" y="591" text-anchor="middle" fill="#10192e">Consultar pedidos</text>
+<text x="920" y="607" text-anchor="middle" fill="#10192e">pendentes</text>
+<text x="920" y="562" text-anchor="middle" font-size="11" fill="#5b6476">UC12</text>
+<ellipse cx="920" cy="686" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="920" y="683" text-anchor="middle" fill="#10192e">Avaliar pedido</text>
+<text x="920" y="699" text-anchor="middle" fill="#10192e">financeiramente</text>
+<text x="920" y="654" text-anchor="middle" font-size="11" fill="#5b6476">UC13</text>
+<ellipse cx="920" cy="778" rx="118" ry="27" fill="#eef3ff" stroke="#24324f" stroke-width="1.6"/>
+<text x="920" y="775" text-anchor="middle" fill="#10192e">Manter contratos</text>
+<text x="920" y="791" text-anchor="middle" fill="#10192e">de crédito</text>
+<text x="920" y="746" text-anchor="middle" font-size="11" fill="#5b6476">UC15</text>
+<g stroke="#24324f" stroke-width="2" fill="none"><circle cx="95" cy="212" r="13" fill="#fff"/><line x1="95" y1="225" x2="95" y2="260"/><line x1="75" y1="238" x2="115" y2="238"/><line x1="95" y1="260" x2="79" y2="286"/><line x1="95" y1="260" x2="111" y2="286"/></g><text x="95" y="306" text-anchor="middle" font-weight="700" fill="#10192e">Cliente</text>
+<g stroke="#24324f" stroke-width="2" fill="none"><circle cx="1165" cy="212" r="13" fill="#fff"/><line x1="1165" y1="225" x2="1165" y2="260"/><line x1="1145" y1="238" x2="1185" y2="238"/><line x1="1165" y1="260" x2="1149" y2="286"/><line x1="1165" y1="260" x2="1181" y2="286"/></g><text x="1165" y="306" text-anchor="middle" font-weight="700" fill="#10192e">Agente</text>
+</svg>

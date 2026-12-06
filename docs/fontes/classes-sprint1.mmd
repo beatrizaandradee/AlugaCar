@@ -1,0 +1,58 @@
+---
+title: Diagrama de Classes — Sprint 1 (modelo inicial)
+---
+classDiagram
+  direction LR
+  class Usuario {
+    -String login
+    -String senha
+    -String perfil
+    +autenticar(login, senha) Boolean
+  }
+  class Cliente {
+    -String nome
+    -String cpf
+    -String rg
+    -String endereco
+    -String profissao
+    -String[] empregadores
+    -Number[] rendimentos
+  }
+  class Agente {
+    -String nome
+    -String cnpj
+    -String endereco
+    -String tipo
+  }
+  class Automovel {
+    -String marca
+    -String modelo
+    -Number ano
+    -String placa
+    -String matricula
+    -String proprietario
+  }
+  class Pedido {
+    -Date dataInicio
+    -Date dataFim
+    -Date dataCriacao
+    -String status
+    +cancelar() void
+  }
+  class Avaliacao {
+    -Date data
+    -String parecer
+    -String observacao
+  }
+  class ContratoCredito {
+    -Number valor
+    -Number prazo
+  }
+  Usuario "1" -- "0..1" Cliente
+  Usuario "1" -- "0..1" Agente
+  Cliente "1" -- "0..*" Pedido : cria
+  Pedido "0..*" -- "1" Automovel
+  Pedido "1" -- "0..1" Avaliacao
+  Agente "1" -- "0..*" Avaliacao : realiza
+  Pedido "1" -- "0..1" ContratoCredito
+  Agente "1" -- "0..*" ContratoCredito : concede
