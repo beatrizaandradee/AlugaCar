@@ -56,7 +56,6 @@
 | 🔄 Evolução dos modelos entre as sprints | [`docs/evolucao-dos-modelos.md`](docs/evolucao-dos-modelos.md) |
 | 🧭 Rastreabilidade requisitos → UML → código | [`docs/rastreabilidade.md`](docs/rastreabilidade.md) |
 | 🧩 Diagramas (imagens e fontes) | [`docs/diagramas/`](docs/diagramas/) |
-| 🎤 Roteiro da apresentação | [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md) |
 | 🌐 Aplicação (local) | `http://localhost:3000` |
 
 ---
