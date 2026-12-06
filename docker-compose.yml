@@ -1,0 +1,29 @@
+# Sobe o MongoDB e a aplicação com um único comando:
+#   docker compose up -d --build
+#   docker compose exec app npm run seed   (dados de exemplo)
+services:
+  mongo:
+    image: mongo:7
+    container_name: alugacar-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dados:/data/db
+
+  app:
+    build: .
+    container_name: alugacar-app
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/alugacar
+      SESSION_SECRET: troque-este-segredo-em-producao
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-dados:
